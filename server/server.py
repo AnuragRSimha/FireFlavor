@@ -126,8 +126,7 @@ def get_users():
             'username': user.username,
             'firstname': user.firstname,
             'lastname': user.lastname,
-            'email': user.email,
-            'password': user.password_hash
+            'email': user.email
         })
     return jsonify(user_list)
 
