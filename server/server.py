@@ -3,6 +3,7 @@ import pandas as pd
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import *
+from flask_jwt_extended import *
 import os
 
 app = Flask(__name__)
@@ -10,6 +11,9 @@ app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'site.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+app.config["JWT_SECRET_KEY"] = "jwt-secret-key-for-fire-flavor" 
+jwt = JWTManager(app)
 
 db = SQLAlchemy(app)
 
@@ -127,9 +131,31 @@ def login():
     data = request.get_json()
     user = User.query.filter_by(username=data['username']).first()
     if user and check_password_hash(user.password_hash, data['password']):
-        return jsonify({'message': 'Access granted'}), 200
+        access_token = create_access_token(identity=user.username)
+        return jsonify({
+            'message': 'Login successful',
+            'access_token': access_token
+        }), 200
     else:
         return jsonify({'message': 'Invalid username or password'}), 401
+    
+@app.route('/verifytoken', methods=['GET'])
+@jwt_required()
+def verify_token():
+    current_user_username = get_jwt_identity()
+    user = User.query.filter_by(username=current_user_username).first()
+    
+    if user:
+        return jsonify({
+            "logged_in": True,
+            "user": {
+                "username": user.username,
+                "firstname": user.firstname,
+                "lastname": user.lastname,
+                "email": user.email
+            }
+        }), 200
+    return jsonify({"logged_in": False}), 401
             
 
 if __name__ == '__main__':
