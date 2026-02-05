@@ -38,6 +38,11 @@ class Foods(db.Model):
     recipe = db.Column(db.String(2000))
     timestamp = db.Column(db.String(80))
 
+class TokenBlocklist(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    jti = db.Column(db.String(36), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
+
 with app.app_context():
     db.create_all()
 
@@ -156,6 +161,20 @@ def verify_token():
             }
         }), 200
     return jsonify({"logged_in": False}), 401
+
+@jwt.token_in_blocklist_loader
+def check_if_token_revocated(jwt_header, jwt_payload: dict):
+    jti = jwt_payload["jti"]
+    token = db.session.query(TokenBlocklist.id).filter_by(jti=jti).scalar()
+    return token is not None
+
+@app.route('/logout', methods=['DELETE'])
+@jwt_required()
+def logout():
+    jti = get_jwt()["jti"]
+    db.session.add(TokenBlocklist(jti=jti))
+    db.session.commit()
+    return jsonify({"msg": "Access token revoked"}), 200
             
 
 if __name__ == '__main__':
