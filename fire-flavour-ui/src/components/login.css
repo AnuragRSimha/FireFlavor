@@ -1,0 +1,30 @@
+/* Login Page Styles */
+.login-page {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-outer-container {
+    width: 80%;
+    height: 80%;
+    background-color: aqua;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-form-container {
+    width: 40%;
+    max-width: 500px;
+    min-width: 300px;
+    padding: 3rem;
+    background-color: gray;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
