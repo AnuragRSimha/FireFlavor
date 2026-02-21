@@ -1,3 +1,5 @@
+import random
+
 from flask import *
 import pandas as pd
 from flask import Flask, jsonify, request
@@ -42,6 +44,13 @@ class TokenBlocklist(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     jti = db.Column(db.String(36), nullable=False, index=True)
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
+
+class LikeDislikeFood(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    food_id = db.Column(db.Integer, db.ForeignKey('foods.id'), nullable=False)
+    liked = db.Column(db.Boolean, default=False)
+    disliked = db.Column(db.Boolean, default=False)
 
 with app.app_context():
     db.create_all()
@@ -174,7 +183,83 @@ def logout():
     db.session.add(TokenBlocklist(jti=jti))
     db.session.commit()
     return jsonify({"msg": "Access token revoked"}), 200
-            
 
+@app.route('/randomdish', methods=['GET'])
+def getRandomDish():
+    try:
+        idTuple = db.session.query(Foods.id).all()
+        if not idTuple:
+            return jsonify({"message": "No dishes found in the database."}), 404
+        food_ids = [i[0] for i in idTuple]
+        random_id = random.choice(food_ids)
+        random_food = Foods.query.get(random_id)
+        food_data = {
+            "id": random_food.id,
+            "category": random_food.category,
+            "country": random_food.country,
+            "description": random_food.description,
+            "dish_name": random_food.dish_name,
+            "ingredients": random_food.ingredients,
+            "recipe": random_food.recipe,
+            "timestamp": random_food.timestamp
+        }
+        
+        return jsonify(food_data), 200
+        
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500         
+
+@app.route('/likeordislike', methods=['POST'])
+@jwt_required()
+def likeOrDislike():
+    data = request.get_json()
+    foodId = data.get("foodId")
+    action = data.get("action")
+    current_user = get_jwt_identity()
+    user = User.query.filter_by(username=current_user).first()
+
+    if not foodId or action not in ['like', 'dislike']:
+        return jsonify({"error": "Invalid data provided"}), 400
+
+    interaction = LikeDislikeFood.query.filter_by(user_id=user.id, food_id=foodId).first()
+
+    if interaction:
+        if action == 'like':
+            interaction.liked = True
+            interaction.disliked = False
+        else:
+            interaction.liked = False
+            interaction.disliked = True
+    else:
+        new_interaction = LikeDislikeFood(
+            user_id=user.id,
+            food_id=foodId,
+            liked=(action == 'like'),
+            disliked=(action == 'dislike')
+        )
+        db.session.add(new_interaction)
+
+    try:
+        db.session.commit()
+        return jsonify({"message": f"Successfully {action}d the dish!"}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": str(e)}), 500
+    
+@app.route('/getlikedislike', methods=['GET'])
+def getlikedislike():
+    likedislike = LikeDislikeFood.query.all()
+    
+    user_list = []
+    for user in likedislike:
+        user_list.append({
+            'id': user.id,
+            'User ID': user.user_id,
+            'Food ID': user.food_id,
+            'Liked': user.liked,
+            'Disliked': user.disliked
+        })
+    return jsonify(user_list)
+    
 if __name__ == '__main__':
     app.run(host='localhost', port=8080, debug=True)
