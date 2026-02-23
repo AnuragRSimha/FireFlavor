@@ -1,4 +1,5 @@
 from flask import *
+from flask_cors import CORS
 from setuptables import *
 from werkzeug.security import *
 from dishstaticoperations import dishes_bp
@@ -7,6 +8,7 @@ from uiinteractions import uiinteractions_bp
 import os
 
 app = Flask(__name__)
+CORS(app)
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'site.db')
