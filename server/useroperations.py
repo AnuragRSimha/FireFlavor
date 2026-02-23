@@ -11,13 +11,13 @@ useroperations_bp = Blueprint('useroperations', __name__)
 def signup():
     data = request.get_json()
 
-    if not data or not data.get('username') or not data.get('password'):
-        return jsonify({"error": "Username and password required"}), 400
+    if not data or not data.get('email') or not data.get('password'):
+        return jsonify({"error": "Email and password required"}), 400
     
-    if User.query.filter_by(username=data['username']).first():
-        return jsonify({"error": "Username already exists"}), 409
+    if User.query.filter_by(email=data['email']).first():
+        return jsonify({"error": "User already exists"}), 409
 
-    new_user = User(username=data['username'], email=data.get('email'), firstname=data['firstname'], lastname=data['lastname'])
+    new_user = User(email=data.get('email'), firstname=data['firstname'], lastname=data['lastname'])
     new_user.set_password(data['password'])
 
     try:
@@ -36,7 +36,6 @@ def get_users():
     for user in users:
         user_list.append({
             'id': user.id,
-            'username': user.username,
             'firstname': user.firstname,
             'lastname': user.lastname,
             'email': user.email
@@ -46,9 +45,9 @@ def get_users():
 @useroperations_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
-    user = User.query.filter_by(username=data['username']).first()
+    user = User.query.filter_by(email=data['email']).first()
     if user and check_password_hash(user.password_hash, data['password']):
-        access_token = create_access_token(identity=user.username)
+        access_token = create_access_token(identity=user.email)
         return jsonify({
             'message': 'Login successful',
             'access_token': access_token
@@ -59,14 +58,13 @@ def login():
 @useroperations_bp.route('/verifytoken', methods=['GET'])
 @jwt_required()
 def verify_token():
-    current_user_username = get_jwt_identity()
-    user = User.query.filter_by(username=current_user_username).first()
+    current_user_email = get_jwt_identity() 
+    user = User.query.filter_by(email=current_user_email).first()
     
     if user:
         return jsonify({
             "logged_in": True,
             "user": {
-                "username": user.username,
                 "firstname": user.firstname,
                 "lastname": user.lastname,
                 "email": user.email
