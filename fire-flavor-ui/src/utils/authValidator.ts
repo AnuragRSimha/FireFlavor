@@ -12,12 +12,11 @@ export function validateLoginCredentials(
       isValid: false,
       message: "Email cannot be empty or bigger than 100 characters",
     }
-    //   }
-    //   else if (!email.includes("@")) {
-    //     return {
-    //         isValid: false,
-    //         message: "Email must include @ symbol"
-    //     }
+  } else if (!email.includes("@")) {
+    return {
+      isValid: false,
+      message: "Email must include @ symbol",
+    }
   }
 
   if (password.length < 8 || password.length > 100) {

@@ -1,4 +1,4 @@
-import { Route, Routes, useNavigate } from "react-router-dom"
+import { redirect, Route, Routes, useNavigate } from "react-router-dom"
 import { useEffect } from "react"
 import { useAppSelector } from "./store/hooks"
 import Home from "./components/home/Home.tsx"
@@ -8,10 +8,11 @@ import LoginPage from "./components/login/LoginPage.tsx"
 
 function App() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
+  const authToken = useAppSelector((state) => state.authToken.token)
   const navigate = useNavigate()
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated || authToken) {
       navigate("/")
     } else {
       navigate("/login")

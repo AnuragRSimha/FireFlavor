@@ -10,11 +10,14 @@ import {
   Typography,
 } from "@mui/material"
 import { useState } from "react"
-import { useAppDispatch, useAppSelector } from "../../store/hooks"
+import { useAppDispatch } from "../../store/hooks"
 import { login } from "../../store/slices/auth"
 import { setLoginCredentials } from "../../store/slices/credentialSlice"
 import { validateLoginCredentials } from "../../utils/authValidator"
 import { fetchAPI } from "../../utils/fetchAPI"
+import type { ApiResponseBody } from "../../types/ApiResponseBody"
+import { stringifySetCookie } from "cookie"
+import { setToken } from "../../store/slices/authToken"
 
 export default function Login() {
   const dispatch = useAppDispatch()
@@ -37,7 +40,7 @@ export default function Login() {
     event.preventDefault()
   }
 
-  const handleSubmit = (e: { preventDefault: () => void }) => {
+  const handleSubmit = async (e: { preventDefault: () => void }) => {
     e.preventDefault()
     dispatch(setLoginCredentials({ value: { email, password } }))
     setErrorMessage("")
@@ -48,15 +51,29 @@ export default function Login() {
       return
     }
 
-    // Temporary return type boolen until cors issue is fixed
-    if (!fetchAPI("login", "POST", { email, password })) {
-      return
-    }
+    const loginResult: ApiResponseBody = await fetchAPI("login", "POST", {
+      email,
+      password,
+    })
 
-    // check if email / password char boundaries are not empty & not too big
-    // check API to see if user exists
-    // then validate in external validator
-    dispatch(login())
+    if (!loginResult.success) {
+      console.error("fetched bad womp womp")
+      setErrorMessage(
+        loginResult.body.message ?? "Could not login with these credentials"
+      )
+      return
+    } else if (loginResult.body.access_token) {
+      const loginCookie: string = stringifySetCookie({
+        name: "access_token",
+        value: loginResult.body.access_token,
+        httpOnly: true,
+        maxAge: 60 * 60 * 24, // 1 day
+      })
+
+      dispatch(setToken(loginCookie))
+
+      dispatch(login())
+    }
   }
   return (
     <div>

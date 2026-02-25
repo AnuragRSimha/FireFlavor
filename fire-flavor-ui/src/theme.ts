@@ -123,7 +123,7 @@ export const darkTheme = createTheme({
     },
 
     error: {
-      main: "#C62828",
+      main: "#d50000",
     },
 
     info: {
