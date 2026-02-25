@@ -1,18 +1,7 @@
 import { useState } from "react"
-import {
-  Box,
-  Button,
-  Grid,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material"
+import { Box, Button, Grid, Paper } from "@mui/material"
 
 import "./login.css"
-import { useAppDispatch, useAppSelector } from "../../store/hooks"
-import { login } from "../../store/slices/auth"
-import { setLoginCredentials } from "../../store/slices/credentialSlice"
 import SignUp from "./SignUp"
 import Login from "./Login"
 
