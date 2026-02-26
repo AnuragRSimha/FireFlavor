@@ -12,7 +12,6 @@ import {
 import { useState } from "react"
 import { useAppDispatch } from "../../store/hooks"
 import { login } from "../../store/slices/auth"
-import { setLoginCredentials } from "../../store/slices/credentialSlice"
 import { validateLoginCredentials } from "../../utils/authValidator"
 import { fetchAPI } from "../../utils/fetchAPI"
 import type { ApiResponseBody } from "../../types/ApiResponseBody"
@@ -42,7 +41,7 @@ export default function Login() {
 
   const handleSubmit = async (e: { preventDefault: () => void }) => {
     e.preventDefault()
-    dispatch(setLoginCredentials({ value: { email, password } }))
+
     setErrorMessage("")
 
     const validationResult = validateLoginCredentials({ email, password })
@@ -183,6 +182,7 @@ export default function Login() {
                     sx={{
                       color: "red",
                       textAlign: "center",
+                      fontWeight: "bold",
                     }}
                   >
                     {errorMessage.toLocaleUpperCase()}

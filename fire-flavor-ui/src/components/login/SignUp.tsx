@@ -10,7 +10,22 @@ import {
   Typography,
 } from "@mui/material"
 import { useState } from "react"
+import { fetchAPI } from "../../utils/fetchAPI"
+import type { ApiResponseBody } from "../../types/ApiResponseBody"
+import { validateSignUpCredentials } from "../../utils/authValidator"
+import { login } from "../../store/slices/auth"
+import { setToken } from "../../store/slices/authToken"
+import { useAppDispatch } from "../../store/hooks"
 export default function SignUp() {
+  const dispatch = useAppDispatch()
+
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [username, setUsername] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errorMessage, setErrorMessage] = useState("")
+
   const [showPassword, setShowPassword] = useState(false)
   const handleClickShowPassword = () => setShowPassword((show) => !show)
 
@@ -24,6 +39,56 @@ export default function SignUp() {
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
     event.preventDefault()
+  }
+
+  const handleSignUp = async (e: { preventDefault: () => void }) => {
+    e.preventDefault()
+    setErrorMessage("")
+
+    const validationResult = validateSignUpCredentials({
+      firstName,
+      lastName,
+      username,
+      email,
+      password,
+    })
+    if (!validationResult.isValid) {
+      setErrorMessage(validationResult.message)
+      return
+    }
+    const signUpResult: ApiResponseBody = await fetchAPI("signup", "POST", {
+      firstName: firstName,
+      lastName: lastName,
+      email,
+      password,
+    } as any)
+    console.log("signUpResult", signUpResult)
+
+    // login after sign up
+    if (!signUpResult.success) {
+      console.error("fetched bad sign up womp womp")
+      setErrorMessage(
+        signUpResult.body.error ??
+          signUpResult.body.message ??
+          "Could not Signup with these credentials"
+      )
+      return
+    }
+    const loginResult: ApiResponseBody = await fetchAPI("login", "POST", {
+      email,
+      password,
+    })
+    if (!loginResult.success) {
+      console.error("fetched bad login womp womp")
+      setErrorMessage(
+        signUpResult.body.error ??
+          signUpResult.body.message ??
+          "Failed to Login with these credentials"
+      )
+      return
+    }
+    dispatch(setToken(loginResult.body.access_token ?? ""))
+    dispatch(login())
   }
   return (
     <div>
@@ -81,6 +146,9 @@ export default function SignUp() {
                     label="First Name"
                     variant="filled"
                     fullWidth
+                    onChange={(e) => {
+                      setFirstName(e.target.value)
+                    }}
                   ></TextField>
                 </Grid>
                 <Grid>
@@ -89,6 +157,9 @@ export default function SignUp() {
                     label="Last Name"
                     variant="filled"
                     fullWidth
+                    onChange={(e) => {
+                      setLastName(e.target.value)
+                    }}
                   ></TextField>
                 </Grid>
                 <Grid>
@@ -97,6 +168,9 @@ export default function SignUp() {
                     label="Username"
                     variant="filled"
                     fullWidth
+                    onChange={(e) => {
+                      setUsername(e.target.value)
+                    }}
                   ></TextField>
                 </Grid>
                 <Grid>
@@ -105,6 +179,9 @@ export default function SignUp() {
                     label="Email"
                     variant="filled"
                     fullWidth
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                    }}
                   ></TextField>
                 </Grid>
                 <Grid>
@@ -113,6 +190,9 @@ export default function SignUp() {
                     id="password"
                     variant="filled"
                     fullWidth
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                    }}
                     type={showPassword ? "text" : "password"}
                     slotProps={{
                       input: {
@@ -141,7 +221,15 @@ export default function SignUp() {
                     }}
                   ></TextField>
                 </Grid>
-                <Button>Continue</Button>
+                <Button onClick={handleSignUp}>Continue</Button>
+              </Grid>
+              <Grid>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ textAlign: "center", color: "red", fontWeight: "bold" }}
+                >
+                  {errorMessage.toLocaleUpperCase()}
+                </Typography>
               </Grid>
             </Paper>
           </Grid>
