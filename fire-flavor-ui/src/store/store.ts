@@ -3,6 +3,7 @@ import counterReducer from "./slices/counterSlice"
 import authReducer from "./slices/auth"
 import loginReducer from "./slices/credentialSlice"
 import authTokenReducer from "./slices/authToken"
+import homeReducer from "./slices/home"
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     auth: authReducer,
     login: loginReducer,
     authToken: authTokenReducer,
+      home: homeReducer,
   },
 })
 
