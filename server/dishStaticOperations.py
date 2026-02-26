@@ -1,7 +1,7 @@
 import random
 import pandas as pd
 from flask import Blueprint, jsonify, request
-from setup_tables import db, Foods
+from setupTables import db, Foods
 
 dishes_bp = Blueprint('dishes', __name__)
 
