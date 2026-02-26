@@ -3,7 +3,7 @@ import {Container, Box} from '@mui/material';
 import {keyframes} from "@emotion/react";
 import FoodCard from "./FoodCard.tsx";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
-import {dish_action} from "../../store/slices/home.ts";
+import {type Dish, dish_action, setCurrentDish} from "../../store/slices/home.ts";
 
 const tiltFadeAwayToRight = keyframes`
   0% {
@@ -48,6 +48,9 @@ function Home() {
     const dispatch = useAppDispatch();
     const [animate, setAnimate] = useState(false);
     const dish_action_state = useAppSelector((state) => state.home.dish_action);
+    const current_dish: Dish = useAppSelector((state) => state.home.current_dish);
+    const next_dish: Dish = useAppSelector((state) => state.home.next_dish);
+
 
     useEffect(() => {
         setAnimate(dish_action_state.trigger_animation)
@@ -64,7 +67,7 @@ function Home() {
                     opacity: animate ? 0 : 1,
                 }}
             >
-                <FoodCard />
+                <FoodCard dish={current_dish}/>
             </Box>
 
             <Box
@@ -81,9 +84,10 @@ function Home() {
                 onAnimationEnd={() => {
                     setAnimate(false);
                     dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
+                    dispatch(setCurrentDish(next_dish));
                 }}
             >
-                <FoodCard />
+                <FoodCard dish={next_dish}/>
             </Box>
         </Container>
     );

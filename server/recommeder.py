@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 EMBEDDINGS_CSV = 'dishes_with_embeddings.csv'
-DISHES_CSV     = '../server/dishes_dataset.csv'
+DISHES_CSV     = 'dishes_dataset.csv'
 
 # ── Cell 3: Recommender class ─────────────────────────────────────────────────
 class DishRecommender:
@@ -93,25 +93,22 @@ class Recomender():
         emb_df = pd.read_csv(EMBEDDINGS_CSV)
         emb_df['embedding'] = emb_df['embedding'].apply(json.loads)
 
-        dish_unit_vecs: dict = {
-            row['dish']: self.normalise(np.array(row['embedding'], dtype=np.float32))
+        self._dish_unit_vecs: dict = {
+            row['dish']: self._normalise(np.array(row['embedding'], dtype=np.float32))
             for _, row in emb_df.iterrows()
         }
 
-        dishes_detail_df = pd.read_csv(
-            DISHES_CSV,
-            header=None,
-            names=['country', 'category', 'dish_name', 'description',
-                   'ingredients', 'instructions', 'timestamp'],
-        )
-        dish_details: dict = {
-            row['dish_name']: row.to_dict()
-            for _, row in dishes_detail_df.iterrows()
-        }
+    def recommend(self, liked: list[str], disliked: list[str]) -> str | None:
+        rec = DishRecommender(self._dish_unit_vecs)
+        for name in liked:
+            if name in self._dish_unit_vecs:
+                rec.like(name)
+        for name in disliked:
+            if name in self._dish_unit_vecs:
+                rec.dislike(name)
+        return rec.suggest()
 
-        rec = DishRecommender(dish_unit_vecs)
-
-    def normalise(self, v: np.ndarray) -> np.ndarray:
+    def _normalise(self, v: np.ndarray) -> np.ndarray:
         norm = np.linalg.norm(v)
         return v / norm if norm > 0 else v
 
