@@ -7,8 +7,8 @@ const initialState: UserDto = {
   email: "",
 }
 
-export const loginSlice = createSlice({
-  name: "loginCredentials",
+export const credentialsSlice = createSlice({
+  name: "credentials",
   initialState,
   reducers: {
     setUserCredentials: (state, action: { payload: UserDto }) => {
@@ -16,8 +16,14 @@ export const loginSlice = createSlice({
       state.lastName = action.payload.lastName
       state.email = action.payload.email
     },
+    clearUserCredentials: (state) => {
+      state.firstName = ""
+      state.lastName = ""
+      state.email = ""
+    },
   },
 })
 
-export const { setUserCredentials } = loginSlice.actions
-export default loginSlice.reducer
+export const { setUserCredentials, clearUserCredentials } =
+  credentialsSlice.actions
+export default credentialsSlice.reducer

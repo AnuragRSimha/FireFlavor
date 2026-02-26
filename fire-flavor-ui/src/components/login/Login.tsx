@@ -15,7 +15,6 @@ import { login } from "../../store/slices/auth"
 import { validateLoginCredentials } from "../../utils/authValidator"
 import { fetchAPI } from "../../utils/fetchAPI"
 import type { ApiResponseBody } from "../../types/ApiResponseBody"
-import { stringifySetCookie } from "cookie"
 import { setToken } from "../../store/slices/authToken"
 
 export default function Login() {
@@ -62,15 +61,7 @@ export default function Login() {
       )
       return
     } else if (loginResult.body.access_token) {
-      const loginCookie: string = stringifySetCookie({
-        name: "access_token",
-        value: loginResult.body.access_token,
-        httpOnly: true,
-        maxAge: 60 * 60 * 24, // 1 day
-      })
-
-      dispatch(setToken(loginCookie))
-
+      dispatch(setToken(loginResult.body.access_token))
       dispatch(login())
     }
   }
