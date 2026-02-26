@@ -1,8 +1,8 @@
 from werkzeug.security import *
 from flask import Blueprint, jsonify, request
-from setup_tables import db, User, TokenBlocklist
+from setupTables import db, User, TokenBlocklist
 from flask_jwt_extended import *
-from setup_tables import db, User, TokenBlocklist, LikeDislikeFood
+from setupTables import db, User, TokenBlocklist, LikeDislikeFood
 
 jwt = JWTManager()
 
@@ -18,7 +18,7 @@ def signup():
     if User.query.filter_by(email=data['email']).first():
         return jsonify({"error": "User already exists"}), 409
 
-    new_user = User(email=data.get('email'), firstname=data['first_name'], lastname=data['last_name'])
+    new_user = User(email=data.get('email'), firstname=data['firstName'], lastname=data['lastName'])
     new_user.set_password(data['password'])
 
     try:
@@ -37,8 +37,8 @@ def get_users():
     for user in users:
         user_list.append({
             'id': user.id,
-            'first_name': user.firstname,
-            'last_name': user.lastname,
+            'firstName': user.firstname,
+            'lastName': user.lastname,
             'email': user.email
         })
     return jsonify(user_list)
@@ -66,8 +66,8 @@ def verify_token():
         return jsonify({
             "logged_in": True,
             "user": {
-                "first_name": user.firstname,
-                "last_name": user.lastname,
+                "firstName": user.firstname,
+                "lastName": user.lastname,
                 "email": user.email
             }
         }), 200
