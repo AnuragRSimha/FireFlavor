@@ -1,7 +1,8 @@
 from werkzeug.security import *
 from flask import Blueprint, jsonify, request
-from setuptables import db, User, TokenBlocklist
+from setup_tables import db, User, TokenBlocklist
 from flask_jwt_extended import *
+from setup_tables import db, User, TokenBlocklist, LikeDislikeFood
 
 jwt = JWTManager()
 
@@ -17,7 +18,7 @@ def signup():
     if User.query.filter_by(email=data['email']).first():
         return jsonify({"error": "User already exists"}), 409
 
-    new_user = User(email=data.get('email'), firstname=data['firstname'], lastname=data['lastname'])
+    new_user = User(email=data.get('email'), firstname=data['first_name'], lastname=data['last_name'])
     new_user.set_password(data['password'])
 
     try:
@@ -36,8 +37,8 @@ def get_users():
     for user in users:
         user_list.append({
             'id': user.id,
-            'firstname': user.firstname,
-            'lastname': user.lastname,
+            'first_name': user.firstname,
+            'last_name': user.lastname,
             'email': user.email
         })
     return jsonify(user_list)
@@ -65,8 +66,8 @@ def verify_token():
         return jsonify({
             "logged_in": True,
             "user": {
-                "firstname": user.firstname,
-                "lastname": user.lastname,
+                "first_name": user.firstname,
+                "last_name": user.lastname,
                 "email": user.email
             }
         }), 200
@@ -84,4 +85,26 @@ def logout():
     jti = get_jwt()["jti"]
     db.session.add(TokenBlocklist(jti=jti))
     db.session.commit()
-    return jsonify({"msg": "Access token revoked"}), 200  
+    return jsonify({"message": "Access token revoked"}), 200  
+
+
+@useroperations_bp.route('/delete', methods=['DELETE'])
+@jwt_required()
+def delete_user():
+    current_user_email = get_jwt_identity() 
+    jti = get_jwt()["jti"] 
+    user = User.query.filter_by(email=current_user_email).first()
+    
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+        
+    try:
+        LikeDislikeFood.query.filter_by(user_id=user.id).delete()
+        db.session.delete(user)
+        db.session.add(TokenBlocklist(jti=jti))
+        db.session.commit()
+        return jsonify({"message": "User deleted and token revoked successfully"}), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": str(e)}), 500
