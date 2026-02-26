@@ -92,8 +92,8 @@ export const theme = createTheme({
   breakpoints: {
     values: {
       xs: 0, // Extra-small: phones in portrait
-      sm: 600, // Small: phones in landscape, small tablets
-      md: 900, // Medium: tablets in landscape
+      sm: 400, // Small: phones in landscape, small tablets
+      md: 600, // Medium: tablets in landscape
       lg: 1200, // Large: laptops/desktops
       xl: 1536, // Extra-large: large desktops
     },
@@ -180,8 +180,8 @@ export const darkTheme = createTheme({
   breakpoints: {
     values: {
       xs: 0, // Extra-small: phones in portrait
-      sm: 600, // Small: phones in landscape, small tablets
-      md: 900, // Medium: tablets in landscape
+      sm: 400, // Small: phones in landscape, small tablets
+      md: 600, // Medium: tablets in landscape
       lg: 1200, // Large: laptops/desktops
       xl: 1536, // Extra-large: large desktops
     },

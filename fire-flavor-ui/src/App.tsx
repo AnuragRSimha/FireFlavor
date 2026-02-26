@@ -1,4 +1,4 @@
-import { redirect, Route, Routes, useNavigate } from "react-router-dom"
+import { Route, Routes, useNavigate } from "react-router-dom"
 import { useEffect } from "react"
 import { useAppSelector } from "./store/hooks"
 import Home from "./components/home/Home.tsx"

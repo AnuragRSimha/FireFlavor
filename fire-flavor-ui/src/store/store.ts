@@ -11,7 +11,7 @@ export const store = configureStore({
     auth: authReducer,
     login: loginReducer,
     authToken: authTokenReducer,
-      home: homeReducer,
+    home: homeReducer,
   },
 })
 

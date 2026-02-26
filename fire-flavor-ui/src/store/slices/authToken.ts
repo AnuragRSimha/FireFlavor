@@ -18,6 +18,7 @@ export const authTokenSlice = createSlice({
     },
     removeToken: (state) => {
       state.token = ""
+      sessionStorage.removeItem("cookie")
     },
   },
 })

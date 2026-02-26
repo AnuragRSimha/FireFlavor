@@ -1,22 +1,23 @@
 import { createSlice } from "@reduxjs/toolkit"
+import type { UserDto } from "../../types/UserDto"
 
-interface LoginCredentialState {
-  value: { email: string; password: string }
-}
-
-const initialState: LoginCredentialState = {
-  value: { email: "", password: "" },
+const initialState: UserDto = {
+  firstName: "",
+  lastName: "",
+  email: "",
 }
 
 export const loginSlice = createSlice({
   name: "loginCredentials",
   initialState,
   reducers: {
-    setLoginCredentials: (state, action: { payload: LoginCredentialState }) => {
-      state.value = action.payload.value
+    setUserCredentials: (state, action: { payload: UserDto }) => {
+      state.firstName = action.payload.firstName
+      state.lastName = action.payload.lastName
+      state.email = action.payload.email
     },
   },
 })
 
-export const { setLoginCredentials } = loginSlice.actions
+export const { setUserCredentials } = loginSlice.actions
 export default loginSlice.reducer
