@@ -1,10 +1,10 @@
 from flask import *
 from flask_cors import CORS
-from setuptables import *
+from setup_tables import *
 from werkzeug.security import *
-from dishstaticoperations import dishes_bp
-from useroperations import jwt, useroperations_bp
-from uiinteractions import uiinteractions_bp
+from dish_static_operations import dishes_bp
+from user_operations import jwt, useroperations_bp
+from ui_interactions import uiinteractions_bp
 import os
 
 app = Flask(__name__)
