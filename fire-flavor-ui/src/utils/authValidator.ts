@@ -1,4 +1,7 @@
-import type { LoginCredentials, SignUpCredentials } from "../types/LoginCredentials"
+import type {
+  LoginCredentials,
+  SignUpCredentials,
+} from "../types/LoginCredentials"
 import type { ValidationResult } from "../types/ValidationResult"
 
 export function validateLoginCredentials(
@@ -12,10 +15,10 @@ export function validateLoginCredentials(
       isValid: false,
       message: "Email cannot be empty or bigger than 100 characters",
     }
-  } else if (!email.includes("@")) {
+  } else if (!/^.+@.+\.[a-zA-Z0-9-]{2,}$/.test(email)) {
     return {
       isValid: false,
-      message: "Email must include @ symbol",
+      message: "Email must be a valid email address",
     }
   }
 
@@ -28,7 +31,6 @@ export function validateLoginCredentials(
   }
   return { isValid: true, message: "" }
 }
-
 
 export function validateSignUpCredentials(
   credentials: SignUpCredentials
@@ -44,7 +46,7 @@ export function validateSignUpCredentials(
       isValid: false,
       message: "First name cannot be empty or bigger than 100 characters",
     }
-  } 
+  }
   if (lastName.length === 0 || lastName.length > 100) {
     return {
       isValid: false,
@@ -62,16 +64,17 @@ export function validateSignUpCredentials(
       isValid: false,
       message: "Email cannot be empty or bigger than 100 characters",
     }
-  } else if (!email.includes("@")) {
+  } else if (!/^.+@.+\.[a-zA-Z0-9-]{2,}$/.test(email)) {
     return {
       isValid: false,
-      message: "Email must include @ symbol",
+      message: "Email must be a valid email address",
     }
   }
   if (password.length < 8 || password.length > 100) {
     return {
       isValid: false,
-      message: "Password cannot be less than 8 characters or bigger than 100 characters",
+      message:
+        "Password cannot be less than 8 characters or bigger than 100 characters",
     }
   }
   return { isValid: true, message: "" }

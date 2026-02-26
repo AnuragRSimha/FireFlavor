@@ -3,6 +3,7 @@ import Card from '@mui/material/Card';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 import {Button, Container} from "@mui/material";
+import { Close, Check, Favorite } from "@mui/icons-material";
 import {type Dish, dish_action} from "../../store/slices/home.ts";
 import {useAppDispatch} from "../../store/hooks.ts";
 
@@ -50,8 +51,20 @@ export default function FoodCard({ dish }: {
                         </Card>
                         <Grid container direction={"row"}
                               sx={{height: '50%', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 2}}>
-                            <Button variant="contained" onClick={() => handleLike(false)}>Dislike</Button>
-                            <Button variant="contained" onClick={() => handleLike(true)}>Like</Button>
+                            <Button
+                                variant="contained"
+                                onClick={() => handleLike(false)}
+                                startIcon={<Close />}
+                            >
+                                Dislike
+                            </Button>
+                            <Button
+                                variant="contained"
+                                onClick={() => handleLike(true)}
+                                startIcon={<Favorite />}
+                            >
+                                Like
+                            </Button>
                         </Grid>
                     </Grid>
                 </Grid>

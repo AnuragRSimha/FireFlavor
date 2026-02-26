@@ -23,5 +23,5 @@ export const authTokenSlice = createSlice({
   },
 })
 
-export const { setToken } = authTokenSlice.actions
+export const { setToken, removeToken } = authTokenSlice.actions
 export default authTokenSlice.reducer

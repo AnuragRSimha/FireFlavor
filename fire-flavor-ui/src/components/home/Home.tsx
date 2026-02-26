@@ -4,6 +4,7 @@ import {keyframes} from "@emotion/react";
 import FoodCard from "./FoodCard.tsx";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {type Dish, dish_action, setCurrentDish} from "../../store/slices/home.ts";
+import NavBar from "../navBar.tsx";
 
 const tiltFadeAwayToRight = keyframes`
   0% {
@@ -57,7 +58,10 @@ function Home() {
     }, [dish_action_state]);
 
     return (
+      <div>
+
         <Container sx={{height: '100vh', position: 'relative'}} maxWidth={false}>
+          <NavBar />
             <Box
                 sx={{
                     position: 'absolute',
@@ -90,6 +94,7 @@ function Home() {
                 <FoodCard dish={next_dish}/>
             </Box>
         </Container>
+      </div>
     );
 }
 
