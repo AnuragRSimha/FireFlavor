@@ -21,7 +21,6 @@ export default function SignUp() {
 
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
-  const [username, setUsername] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
@@ -48,7 +47,6 @@ export default function SignUp() {
     const validationResult = validateSignUpCredentials({
       firstName,
       lastName,
-      username,
       email,
       password,
     })
@@ -159,17 +157,6 @@ export default function SignUp() {
                     fullWidth
                     onChange={(e) => {
                       setLastName(e.target.value)
-                    }}
-                  ></TextField>
-                </Grid>
-                <Grid>
-                  <TextField
-                    id="username"
-                    label="Username"
-                    variant="filled"
-                    fullWidth
-                    onChange={(e) => {
-                      setUsername(e.target.value)
                     }}
                   ></TextField>
                 </Grid>

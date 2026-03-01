@@ -37,7 +37,6 @@ export function validateSignUpCredentials(
 ): ValidationResult {
   const firstName = credentials.firstName?.trim() ?? ""
   const lastName = credentials.lastName?.trim() ?? ""
-  const username = credentials.username?.trim() ?? ""
   const email = credentials.email?.trim() ?? ""
   const password = credentials.password?.trim() ?? ""
 
@@ -51,12 +50,6 @@ export function validateSignUpCredentials(
     return {
       isValid: false,
       message: "Last name cannot be empty or bigger than 100 characters",
-    }
-  }
-  if (username.length === 0 || username.length > 100) {
-    return {
-      isValid: false,
-      message: "Username cannot be empty or bigger than 100 characters",
     }
   }
   if (email.length === 0 || email.length > 100) {
