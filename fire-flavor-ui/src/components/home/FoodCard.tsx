@@ -1,21 +1,35 @@
-// import React from "react";
 import Card from '@mui/material/Card';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 import {Button, Container} from "@mui/material";
-import { Close, Check, Favorite } from "@mui/icons-material";
+import { Close, Favorite } from "@mui/icons-material";
 import {type Dish, dish_action} from "../../store/slices/home.ts";
-import {useAppDispatch} from "../../store/hooks.ts";
+import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
+import {fetchAPI} from "../../utils/fetchAPI.ts";
 
 export default function FoodCard({ dish }: {
     dish?: Dish;
-    // style?: React.CSSProperties | null;
 }) {
     const dispatch = useAppDispatch();
+    const authToken: string = useAppSelector((state) => state.authToken.token);
 
-    const handleLike = (liked: boolean) => {
+    const handleLike = async (liked: boolean) => {
+        console.log(dish?.imageUrl);
         dispatch(dish_action({liked: liked, trigger_animation: true}));
-    }
+        console.log(`User ${liked ? "liked" : "disliked"} dish:`, dish.id);
+        if (dish?.id && authToken) {
+            const result = await fetchAPI(
+                "likeordislike",
+                "POST",
+                { foodId: dish.id, action: liked ? "like" : "dislike" },
+                authToken
+            );
+            console.log("Like/dislike result:", result);
+            if (!result.success) {
+                console.error("Failed to save like/dislike:", result.body.error ?? result.body.message);
+            }
+        }
+    };
 
     return (
         <Container sx={{padding: 5, height: '100%', width: '100%'}} maxWidth={false}>
