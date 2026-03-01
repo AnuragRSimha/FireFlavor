@@ -8,6 +8,8 @@ class User(db.Model):
     firstname = db.Column(db.String(80), nullable=False)
     lastname = db.Column(db.String(80), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
+    allergies = db.Column(db.String(120))
+    favoriteFoods = db.Column(db.String(120))
     password_hash = db.Column(db.String(128))
 
     def set_password(self, password):
