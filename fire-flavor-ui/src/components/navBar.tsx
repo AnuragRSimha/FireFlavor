@@ -65,6 +65,11 @@ export default function NavBar() {
     navigate("/profile")
   }
 
+  const handleSavedMeals = () => {
+    handleClose()
+    navigate("/saved")
+  }
+
   const handleLogout = async () => {
     handleClose()
     await fetchAPI("logout", "DELETE", undefined, authToken)
@@ -123,6 +128,7 @@ export default function NavBar() {
               <MenuItem onClick={handleProfile}>
                 {userInfo.firstName}'s Profile
               </MenuItem>
+              <MenuItem onClick={handleSavedMeals}>Saved Meals</MenuItem>
               <MenuItem onClick={handleLogout}>Logout</MenuItem>
             </Menu>
           </div>

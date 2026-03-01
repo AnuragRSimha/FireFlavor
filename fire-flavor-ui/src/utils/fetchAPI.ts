@@ -9,7 +9,7 @@ const URL: string = "https://node.cci.drexel.edu/?port=8080"
 export async function fetchAPI(
   route: string,
   method: string,
-  body?: LoginCredentials | SignUpCredentials,
+  body?: LoginCredentials | SignUpCredentials | Record<string, any>,
   access_token?: string
 ): Promise<ApiResponseBody> {
   const METHOD: string = method.toUpperCase()
@@ -22,12 +22,11 @@ export async function fetchAPI(
         Accept: "application/json",
         Authorization: "Bearer " + (access_token ?? ""),
       },
-      body: JSON.stringify(body),
+      body: METHOD !== "GET" ? JSON.stringify(body) : undefined,
     })) as Response
 
     const responseBody = await response.json()
-    console.log("responseBody", responseBody);
-    
+    console.log("responseBody", responseBody)
 
     if (response.status >= 400) {
       return {
@@ -38,7 +37,8 @@ export async function fetchAPI(
           access_token: responseBody.access_token ?? "",
           user: responseBody.user ?? "",
           error: responseBody.error ?? "",
-        } 
+          data: responseBody,
+        },
       }
     }
 
@@ -50,6 +50,7 @@ export async function fetchAPI(
         access_token: responseBody.access_token ?? "",
         user: responseBody.user ?? "",
         error: responseBody.error ?? "",
+        data: responseBody,  // full raw payload, useful for array/object responses
       },
     }
   } catch (error) {
@@ -62,7 +63,8 @@ export async function fetchAPI(
         access_token: "",
         user: null,
         error: "Unknown error occurred while contacting the API: " + error,
-      } ,
+        data: null,
+      },
     }
   }
 }

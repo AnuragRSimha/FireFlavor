@@ -1,10 +1,11 @@
-import {useEffect, useState} from "react";
-import {Container, Box} from '@mui/material';
+import {useEffect, useState, useCallback} from "react";
+import {Container, Box, CircularProgress, Typography} from '@mui/material';
 import {keyframes} from "@emotion/react";
 import FoodCard from "./FoodCard.tsx";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
-import {type Dish, dish_action, setCurrentDish} from "../../store/slices/home.ts";
+import {type Dish, dish_action, setCurrentDish, setNextDish} from "../../store/slices/home.ts";
 import NavBar from "../navBar.tsx";
+import {fetchAPI} from "../../utils/fetchAPI.ts";
 
 const tiltFadeAwayToRight = keyframes`
   0% {
@@ -45,57 +46,139 @@ const fadeIn = keyframes`
   }
 `;
 
+function mapResponseToDish(data: any): Dish {
+    return {
+        id: data.id,
+        dishName: data.dish_name,
+        description: data.description,
+        imageUrl: `https://loremflickr.com/400/300/${encodeURIComponent(data.dish_name)},food`,
+        ingredients: typeof data.ingredients === "string"
+            ? data.ingredients.split("|").map((s: string) => s.trim()).filter(Boolean)
+            : (data.ingredients ?? []),
+        category: data.category,
+        country: data.country,
+        recipe: data.recipe,
+    };
+}
+
 function Home() {
     const dispatch = useAppDispatch();
     const [animate, setAnimate] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
     const dish_action_state = useAppSelector((state) => state.home.dish_action);
     const current_dish: Dish = useAppSelector((state) => state.home.current_dish);
     const next_dish: Dish = useAppSelector((state) => state.home.next_dish);
+    const authToken: string = useAppSelector((state) => state.authToken.token);
 
+    const fetchRandomDish = useCallback(async (): Promise<Dish | null> => {
+        const result = await fetchAPI("randomdish", "GET", undefined, authToken);
+        if (!result.success) {
+            console.error("Failed to fetch random dish:", result.body.error);
+            return null;
+        }
+        return mapResponseToDish(result.body.data);
+    }, [authToken]);
 
     useEffect(() => {
-        setAnimate(dish_action_state.trigger_animation)
+        const loadInitialDishes = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const [first, second] = await Promise.all([
+                    fetchRandomDish(),
+                    fetchRandomDish(),
+                ]);
+                if (!first || !second) {
+                    setError("Could not load dishes. Please try again later.");
+                    return;
+                }
+                dispatch(setCurrentDish(first));
+                dispatch(setNextDish(second));
+            } catch (e) {
+                setError("Could not load dishes. Please try again later.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadInitialDishes();
+    }, []);
+
+    useEffect(() => {
+        setAnimate(dish_action_state.trigger_animation);
     }, [dish_action_state]);
 
+    const handleAnimationEnd = async () => {
+        setAnimate(false);
+        dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
+        dispatch(setCurrentDish(next_dish));
+        const newDish = await fetchRandomDish();
+        if (newDish) {
+            dispatch(setNextDish(newDish));
+        }
+    };
+
+    if (loading) {
+        return (
+            <div>
+                <Container sx={{height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}} maxWidth={false}>
+                    <NavBar />
+                    <CircularProgress color="primary" size={56} />
+                    <Typography variant="body1" sx={{mt: 2, color: 'text.secondary'}}>
+                        Finding something delicious…
+                    </Typography>
+                </Container>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div>
+                <Container sx={{height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}} maxWidth={false}>
+                    <NavBar />
+                    <Typography variant="h5" color="error">{error}</Typography>
+                </Container>
+            </div>
+        );
+    }
+
     return (
-      <div>
+        <div>
+            <Container sx={{height: '100vh', position: 'relative'}} maxWidth={false}>
+                <NavBar />
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        zIndex: 0,
+                        animation: animate ? `${fadeIn} 1s forwards` : 'none',
+                        opacity: animate ? 0 : 1,
+                    }}
+                >
+                    <FoodCard dish={current_dish}/>
+                </Box>
 
-        <Container sx={{height: '100vh', position: 'relative'}} maxWidth={false}>
-          <NavBar />
-            <Box
-                sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 0,
-                    animation: animate ? `${fadeIn} 1s forwards` : 'none',
-                    opacity: animate ? 0 : 1,
-                }}
-            >
-                <FoodCard dish={current_dish}/>
-            </Box>
-
-            <Box
-                sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 1,
-                    animation: animate
-                        ? dish_action_state.liked
-                            ? `${tiltFadeAwayToRight} 1s forwards`
-                            : `${tiltFadeAwayToLeft} 1s forwards`
-                        : 'none',
-                }}
-                onAnimationEnd={() => {
-                    setAnimate(false);
-                    dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
-                    dispatch(setCurrentDish(next_dish));
-                }}
-            >
-                <FoodCard dish={next_dish}/>
-            </Box>
-        </Container>
-      </div>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        zIndex: 1,
+                        animation: animate
+                            ? dish_action_state.liked
+                                ? `${tiltFadeAwayToRight} 1s forwards`
+                                : `${tiltFadeAwayToLeft} 1s forwards`
+                            : 'none',
+                    }}
+                    onAnimationEnd={handleAnimationEnd}
+                >
+                    <FoodCard dish={next_dish}/>
+                </Box>
+            </Container>
+        </div>
     );
 }
 
-export default Home
+export default Home;
