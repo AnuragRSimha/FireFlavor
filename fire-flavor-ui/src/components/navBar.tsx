@@ -60,6 +60,11 @@ export default function NavBar() {
     setAnchorEl(null)
   }
 
+  const handleProfile = () => {
+    handleClose()
+    navigate("/profile")
+  }
+
   const handleLogout = async () => {
     handleClose()
     await fetchAPI("logout", "DELETE", undefined, authToken)
@@ -81,7 +86,13 @@ export default function NavBar() {
           alignItems: "center",
         }}
       >
-        <Typography variant="h6">Fire Flavor</Typography>
+        <Typography
+          variant="h6"
+          sx={{ cursor: "pointer" }}
+          onClick={() => navigate("/")}
+        >
+          Fire Flavor
+        </Typography>
         {isAuthenticated && (
           <div>
             <IconButton
@@ -109,7 +120,7 @@ export default function NavBar() {
               open={Boolean(anchorEl)}
               onClose={handleClose}
             >
-              <MenuItem onClick={handleClose}>
+              <MenuItem onClick={handleProfile}>
                 {userInfo.firstName}'s Profile
               </MenuItem>
               <MenuItem onClick={handleLogout}>Logout</MenuItem>

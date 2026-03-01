@@ -2,6 +2,7 @@ import { Route, Routes, useNavigate } from "react-router-dom"
 import { useEffect } from "react"
 import { useAppDispatch, useAppSelector } from "./store/hooks"
 import Home from "./components/home/Home.tsx"
+import UserProfile from './components/userprofile/UserProfileWindow.tsx'
 
 import ErrorPageNotFound from "./components/ErrorPageNotFound.tsx"
 import LoginPage from "./components/login/LoginPage.tsx"
@@ -16,7 +17,9 @@ function App() {
   useEffect(() => {
     if (isAuthenticated || authToken) {
       dispatch(login())
-      navigate("/")
+      if (location.pathname === "/login") {
+        navigate("/")
+      }
     } else {
       navigate("/login")
     }
@@ -27,6 +30,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/home" element={<Home />} />
+      <Route path="/profile" element={<UserProfile />} />
       <Route path="*" element={<ErrorPageNotFound />} />
     </Routes>
   )
