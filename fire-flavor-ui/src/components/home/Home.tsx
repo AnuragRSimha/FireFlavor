@@ -14,11 +14,11 @@ const tiltFadeAwayToRight = keyframes`
   }
   50% {
     opacity: 0.5;
-    transform: rotate(5deg) translateX(600px);
+    transform: rotate(5deg) translateX(50vw);
   }
   100% {
     opacity: 0;
-    transform: rotate(10deg) translateX(1200px);
+    transform: rotate(10deg) translateX(100vw);
   }
 `;
 
@@ -29,11 +29,11 @@ const tiltFadeAwayToLeft = keyframes`
   }
   50% {
     opacity: 0.5;
-    transform: rotate(-5deg) translateX(-600px);
+    transform: rotate(-5deg) translateX(-50vw);
   }
   100% {
     opacity: 0;
-    transform: rotate(-10deg) translateX(-1200px);
+    transform: rotate(-10deg) translateX(-100vw);
   }
 `;
 
@@ -141,10 +141,20 @@ function Home() {
     if (loading) {
         return (
             <div>
-                <Container sx={{height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}} maxWidth={false}>
+                <Container
+                    sx={{
+                        minHeight: '100vh',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        px: { xs: 2, sm: 3 },
+                    }}
+                    maxWidth={false}
+                >
                     <NavBar />
                     <CircularProgress color="primary" size={56} />
-                    <Typography variant="body1" sx={{mt: 2, color: 'text.secondary'}}>
+                    <Typography variant="body1" sx={{ mt: 2, color: 'text.secondary' }}>
                         Finding something delicious…
                     </Typography>
                 </Container>
@@ -155,7 +165,17 @@ function Home() {
     if (error) {
         return (
             <div>
-                <Container sx={{height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}} maxWidth={false}>
+                <Container
+                    sx={{
+                        minHeight: '100vh',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        px: { xs: 2, sm: 3 },
+                    }}
+                    maxWidth={false}
+                >
                     <NavBar />
                     <Typography variant="h5" color="error">{error}</Typography>
                 </Container>
@@ -165,34 +185,50 @@ function Home() {
 
     return (
         <div>
-            <Container sx={{height: '100vh', position: 'relative'}} maxWidth={false}>
+            <Container
+                sx={{
+                    minHeight: '100vh',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    px: { xs: 0, sm: 2, md: 3 },
+                }}
+                maxWidth={false}
+            >
                 <NavBar />
                 <Box
                     sx={{
                         position: 'absolute',
-                        inset: 0,
+                        top: { xs: '56px', sm: '64px' },
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
                         zIndex: 0,
                         animation: animate ? `${fadeIn} 1s forwards` : 'none',
                         opacity: animate ? 0 : 1,
+                        overflowY: 'auto',
                     }}
                 >
-                    <FoodCard dish={current_dish}/>
+                    <FoodCard dish={current_dish} />
                 </Box>
 
                 <Box
                     sx={{
                         position: 'absolute',
-                        inset: 0,
+                        top: { xs: '56px', sm: '64px' },
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
                         zIndex: 1,
                         animation: animate
                             ? dish_action_state.liked
                                 ? `${tiltFadeAwayToRight} 1s forwards`
                                 : `${tiltFadeAwayToLeft} 1s forwards`
                             : 'none',
+                        overflowY: 'auto',
                     }}
                     onAnimationEnd={handleAnimationEnd}
                 >
-                    <FoodCard dish={next_dish}/>
+                    <FoodCard dish={next_dish} />
                 </Box>
             </Container>
         </div>
