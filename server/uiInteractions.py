@@ -41,6 +41,27 @@ def likeOrDislike():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
+
+@uiinteractions_bp.route('/getmylikesdislikes', methods=['GET'])
+@jwt_required()
+def getMyLikesDislikes():
+    current_user = get_jwt_identity()
+    user = User.query.filter_by(email=current_user).first()
+
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    interactions = LikeDislikeFood.query.filter_by(user_id=user.id).all()
+    
+    result = []
+    for interaction in interactions:
+        result.append({
+            'foodId': interaction.food_id,
+            'liked': interaction.liked,
+            'disliked': interaction.disliked
+        })
+    
+    return jsonify(result), 200
     
 @uiinteractions_bp.route('/getlikedislike', methods=['GET'])
 def getlikedislike():
