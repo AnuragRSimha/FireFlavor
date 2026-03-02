@@ -46,12 +46,28 @@ const fadeIn = keyframes`
   }
 `;
 
-function mapResponseToDish(data: any): Dish {
+const PEXELS_API_KEY = "08TQEB7vBpmDzEIgNaRXuggRZI5q5j8SqvbRWdEup0aekIWIxBP34yts";
+
+async function fetchPexelsImageUrl(dishName: string): Promise<string> {
+    try {
+        const res = await fetch(
+            `https://api.pexels.com/v1/search?query=${encodeURIComponent(dishName + " food")}&per_page=1&orientation=landscape`,
+            { headers: { Authorization: PEXELS_API_KEY } }
+        );
+        if (!res.ok) return "";
+        const json = await res.json();
+        return json?.photos?.[0]?.src?.large ?? "";
+    } catch {
+        return "";
+    }
+}
+
+function mapResponseToDish(data: any, imageUrl: string): Dish {
     return {
         id: data.id,
         dishName: data.dish_name,
         description: data.description,
-        imageUrl: `https://loremflickr.com/400/300/${encodeURIComponent(data.dish_name)},food`,
+        imageUrl,
         ingredients: typeof data.ingredients === "string"
             ? data.ingredients.split("|").map((s: string) => s.trim()).filter(Boolean)
             : (data.ingredients ?? []),
@@ -78,7 +94,9 @@ function Home() {
             console.error("Failed to fetch random dish:", result.body.error);
             return null;
         }
-        return mapResponseToDish(result.body.data);
+        const data = result.body.data;
+        const imageUrl = await fetchPexelsImageUrl(data.dish_name);
+        return mapResponseToDish(data, imageUrl);
     }, [authToken]);
 
     useEffect(() => {
