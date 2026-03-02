@@ -89,7 +89,7 @@ export default function FoodCard({ dish }: {
                             </div>
                         </Card>
                     </Grid>
-
+ 
                     <Grid
                         size={{ xs: 12, sm: 8 }}
                         sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
