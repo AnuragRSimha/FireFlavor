@@ -1,7 +1,6 @@
 import {
   ArrowBack,
   Favorite,
-  FavoriteBorder,
   LocalFireDepartment,
   SearchOff,
 } from "@mui/icons-material"
@@ -25,6 +24,22 @@ import { useAppSelector } from "../../store/hooks"
 import { fetchAPI } from "../../utils/fetchAPI"
 import NavBar from "../navBar"
 
+const PEXELS_API_KEY = "08TQEB7vBpmDzEIgNaRXuggRZI5q5j8SqvbRWdEup0aekIWIxBP34yts"
+
+async function fetchPexelsImageUrl(dishName: string): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://api.pexels.com/v1/search?query=${encodeURIComponent(dishName + " food")}&per_page=1&orientation=landscape`,
+      { headers: { Authorization: PEXELS_API_KEY } }
+    )
+    if (!res.ok) return ""
+    const json = await res.json()
+    return json?.photos?.[0]?.src?.large ?? ""
+  } catch {
+    return ""
+  }
+}
+
 type LikeRecord = {
   foodId: number
   liked: boolean
@@ -39,6 +54,7 @@ type DishDetail = {
   category: string
   country: string
   recipe: string
+  imageUrl?: string
 }
 
 export default function SavedMeals() {
@@ -82,7 +98,14 @@ export default function SavedMeals() {
           )
           .map((r) => (r as any).value.body.data as DishDetail)
 
-        setDishes(fetched)
+        const withImages = await Promise.all(
+          fetched.map(async (dish) => ({
+            ...dish,
+            imageUrl: await fetchPexelsImageUrl(dish.dish_name),
+          }))
+        )
+
+        setDishes(withImages)
       } catch (e: any) {
         setError(e.message ?? "Failed to load saved meals.")
       } finally {
@@ -253,30 +276,52 @@ function DishCard({
     >
       <CardMedia
         sx={{
-          height: 140,
+          height: 180,
+          position: "relative",
+          overflow: "hidden",
           background: (theme) =>
             `linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.primary.light})`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
         }}
       >
-        <LocalFireDepartment sx={{ fontSize: 60, color: "rgba(255,255,255,0.25)" }} />
+        {dish.imageUrl ? (
+          <Box
+            component="img"
+            src={dish.imageUrl}
+            alt={dish.dish_name}
+            sx={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        ) : (
+          <Box
+            sx={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <LocalFireDepartment sx={{ fontSize: 60, color: "rgba(255,255,255,0.25)" }} />
+          </Box>
+        )}
 
         <Box sx={{ position: "absolute", bottom: 8, left: 8, display: "flex", gap: 0.75 }}>
           {dish.country && (
             <Chip
               label={dish.country}
               size="small"
-              sx={{ bgcolor: "rgba(0,0,0,0.45)", color: "white", fontWeight: 600 }}
+              sx={{ bgcolor: "rgba(0,0,0,0.55)", color: "white", fontWeight: 600 }}
             />
           )}
           {dish.category && (
             <Chip
               label={dish.category}
               size="small"
-              sx={{ bgcolor: "rgba(0,0,0,0.45)", color: "white" }}
+              sx={{ bgcolor: "rgba(0,0,0,0.55)", color: "white" }}
             />
           )}
         </Box>
@@ -289,9 +334,9 @@ function DishCard({
               position: "absolute",
               top: 8,
               right: 8,
-              bgcolor: "rgba(255,255,255,0.15)",
+              bgcolor: "rgba(0,0,0,0.4)",
               color: "white",
-              "&:hover": { bgcolor: "rgba(255,255,255,0.3)" },
+              "&:hover": { bgcolor: "rgba(0,0,0,0.6)" },
             }}
           >
             <Favorite fontSize="small" />
