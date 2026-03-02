@@ -16,6 +16,7 @@ import { validateLoginCredentials } from "../../utils/authValidator"
 import { fetchAPI } from "../../utils/fetchAPI"
 import type { ApiResponseBody } from "../../types/ApiResponseBody"
 import { setToken } from "../../store/slices/authToken"
+import fireFlavorLogo from "../../assets/fire_flavor_icon.png";
 
 export default function Login() {
   const dispatch = useAppDispatch()
@@ -94,7 +95,7 @@ export default function Login() {
                         minWidth: "80px",
                         alignContent: "center",
                       }}
-                      src="/src/assets/fire_flavor_icon.png"
+                      src={fireFlavorLogo}
                       alt="Fire Flavor Logo"
                     />
                   </Grid>

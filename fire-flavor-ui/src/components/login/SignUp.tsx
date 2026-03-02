@@ -16,6 +16,7 @@ import { validateSignUpCredentials } from "../../utils/authValidator"
 import { login } from "../../store/slices/auth"
 import { setToken } from "../../store/slices/authToken"
 import { useAppDispatch } from "../../store/hooks"
+import fireFlavorLogo from "../../assets/fire_flavor_icon.png";
 export default function SignUp() {
   const dispatch = useAppDispatch()
 
@@ -116,7 +117,7 @@ export default function SignUp() {
                         maxWidth: "80%",
                         alignContent: "center",
                       }}
-                      src="/src/assets/fire_flavor_icon.png"
+                      src={fireFlavorLogo}
                       alt="Fire Flavor Logo"
                     />
                   </Grid>
