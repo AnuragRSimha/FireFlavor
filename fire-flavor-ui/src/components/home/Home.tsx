@@ -195,7 +195,6 @@ function Home() {
                 maxWidth={false}
             >
                 <NavBar />
-                {/* Background card (next dish fading in) */}
                 <Box
                     sx={{
                         position: 'absolute',
@@ -212,7 +211,6 @@ function Home() {
                     <FoodCard dish={current_dish} />
                 </Box>
 
-                {/* Foreground card (current dish animating away) */}
                 <Box
                     sx={{
                         position: 'absolute',

@@ -56,7 +56,6 @@ export default function FoodCard({ dish }: {
                     spacing={2}
                     sx={{ width: '100%', flex: 1 }}
                 >
-                    {/* Image + Ingredients column */}
                     <Grid
                         size={{ xs: 12, sm: 4 }}
                         sx={{ display: 'flex', flexDirection: 'column' }}
@@ -91,7 +90,6 @@ export default function FoodCard({ dish }: {
                         </Card>
                     </Grid>
 
-                    {/* Description + Buttons column */}
                     <Grid
                         size={{ xs: 12, sm: 8 }}
                         sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
