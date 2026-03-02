@@ -55,7 +55,6 @@ def savedata():
 
     try:
         db.session.commit()
-        # Return the updated user info directly in the success response
         return jsonify({
             "message": "User preferences updated successfully",
             "user": {

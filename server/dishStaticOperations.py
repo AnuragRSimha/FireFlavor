@@ -23,6 +23,26 @@ def get_dishes():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@dishes_bp.route('/getdishbyid/<int:dish_id>', methods=['GET'])
+def get_dish_by_id(dish_id):
+    try:
+        food = Foods.query.get(dish_id)
+        if food:
+            return jsonify({
+                "id": food.id,
+                "category": food.category,
+                "country": food.country,
+                "description": food.description,
+                "dish_name": food.dish_name,
+                "ingredients": food.ingredients,
+                "recipe": food.recipe,
+                "timestamp": food.timestamp
+            }), 200
+        else:
+            return jsonify({"message": "Dish not found"}), 404
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @dishes_bp.route('/storedishes', methods=['GET'])
 def store_dishes():
     try:
