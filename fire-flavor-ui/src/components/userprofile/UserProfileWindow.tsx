@@ -29,7 +29,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material"
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../../store/hooks"
 import { logout } from "../../store/slices/auth"
@@ -67,6 +67,9 @@ export default function UserProfileWindow() {
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
+  const [userFavorites, setUserFavorites] = useState('')
+  const [userAllergies, setUserAllergies] = useState('')
+
   const showSnack = (msg: string, severity: "success" | "error") => {
     setSnackMessage(msg)
     setSnackSeverity(severity)
@@ -75,8 +78,17 @@ export default function UserProfileWindow() {
 
   const refreshUserInfo = async () => {
     const result = await fetchAPI("verifytoken", "GET", undefined, authToken)
+    console.log("User info refresh result:", result.body.user)
     if (result.success && result.body.user) {
-      dispatch(setUserCredentials(result.body.user as UserDto))
+      const newFavs = result.body.user.favoriteFoods || '';
+      const newAllergies = result.body.user.allergies || '';
+
+      setUserFavorites(newFavs);
+      setUserAllergies(newAllergies);
+
+      // Log these local variables, not the state variables!
+      console.log("User favorites:", newFavs);
+      console.log("User allergies:", newAllergies);
     }
   }
 
@@ -91,7 +103,11 @@ export default function UserProfileWindow() {
       { favoriteFoods: favFoodsInput, allergies: allergiesInput } as any,
       authToken
     )
+
     if (result.success) {
+      setUserFavorites(favFoodsInput)
+      setUserAllergies(allergiesInput)
+
       dispatch(
         setUserCredentials({
           ...userInfo,
@@ -99,6 +115,7 @@ export default function UserProfileWindow() {
           allergies: allergiesInput,
         })
       )
+
       setEditMode(false)
       showSnack("Preferences saved!", "success")
     } else {
@@ -239,8 +256,8 @@ export default function UserProfileWindow() {
                 variant="outlined"
                 color="primary"
                 onClick={() => {
-                  setFavFoodsInput(userInfo?.favoriteFoods ?? "")
-                  setAllergiesInput(userInfo?.allergies ?? "")
+                  setFavFoodsInput(userFavorites)
+                  setAllergiesInput(userAllergies)
                   setEditMode(true)
                 }}
               >
@@ -292,8 +309,8 @@ export default function UserProfileWindow() {
                 />
               ) : (
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, minHeight: 40 }}>
-                  {toChips(userInfo?.favoriteFoods ?? "").length > 0 ? (
-                    toChips(userInfo?.favoriteFoods ?? "").map((food, i) => (
+                  {toChips(userFavorites).length > 0 ? (
+                    toChips(userFavorites).map((food, i) => (
                       <Chip
                         key={i}
                         label={food}
@@ -305,7 +322,7 @@ export default function UserProfileWindow() {
                     ))
                   ) : (
                     <Typography variant="body2" color="text.secondary" fontStyle="italic">
-                      No favorites added yet
+                      No favorite foods listed
                     </Typography>
                   )}
                 </Box>
@@ -336,8 +353,8 @@ export default function UserProfileWindow() {
                 />
               ) : (
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, minHeight: 40 }}>
-                  {toChips(userInfo?.allergies ?? "").length > 0 ? (
-                    toChips(userInfo?.allergies ?? "").map((allergy, i) => (
+                  {toChips(userAllergies).length > 0 ? (
+                    toChips(userAllergies).map((allergy, i) => (
                       <Chip
                         key={i}
                         label={allergy}
