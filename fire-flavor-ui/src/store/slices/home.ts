@@ -25,13 +25,13 @@ const initialState: HomeState = {
         trigger_animation: false
     },
     current_dish: {
-        dishName: "Spaghetti Carbonara",
+        dishName: "Pizza Margherita",
         imageUrl: "https://static01.nyt.com/images/2021/02/14/dining/carbonara-horizontal/carbonara-horizontal-threeByTwoMediumAt2X-v2.jpg?quality=75&auto=webp",
         description: "A classic Italian pasta dish made with eggs, cheese, pancetta, and pepper.",
         ingredients: ["Spaghetti", "Eggs", "Pancetta", "Parmesan Cheese", "Black Pepper"]
     },
     next_dish: {
-        dishName: "Margherita Pizza",
+        dishName: "Pizza Margherita",
         imageUrl: "https://static01.nyt.com/images/2021/02/14/dining/carbonara-horizontal/carbonara-horizontal-threeByTwoMediumAt2X-v2.jpg?quality=75&auto=webp",
         description: "A simple yet delicious pizza topped with tomatoes, mozzarella cheese, and fresh basil.",
         ingredients: ["Pizza Dough", "Tomato Sauce", "Mozzarella Cheese", "Fresh Basil"]
@@ -42,9 +42,9 @@ export const homeSlice = createSlice({
     name: 'home',
     initialState,
     reducers: {
+        // replace the dish_action object instead of mutating nested fields
         dish_action: (state, action: { payload: DishAction }) => {
-            state.dish_action.liked = action.payload.liked
-            state.dish_action.trigger_animation = action.payload.trigger_animation
+            state.dish_action = action.payload
         },
         setCurrentDish: (state, action: { payload: Dish }) => {
             state.current_dish = action.payload

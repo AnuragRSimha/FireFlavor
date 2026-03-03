@@ -1,15 +1,11 @@
 import type { ApiResponseBody } from "../types/ApiResponseBody"
-import type {
-  LoginCredentials,
-  SignUpCredentials,
-} from "../types/LoginCredentials"
 
 const URL: string = "https://node.cci.drexel.edu/?port=8080"
 
 export async function fetchAPI(
   route: string,
   method: string,
-  body?: LoginCredentials | SignUpCredentials | Record<string, any>,
+  body?: any,
   access_token?: string
 ): Promise<ApiResponseBody> {
   const METHOD: string = method.toUpperCase()
@@ -39,6 +35,7 @@ export async function fetchAPI(
           error: responseBody.error ?? "",
           data: responseBody,
         },
+        responseBody: responseBody
       }
     }
 
@@ -52,6 +49,7 @@ export async function fetchAPI(
         error: responseBody.error ?? "",
         data: responseBody,  // full raw payload, useful for array/object responses
       },
+      responseBody: responseBody
     }
   } catch (error) {
     console.error(error)
@@ -65,6 +63,7 @@ export async function fetchAPI(
         error: "Unknown error occurred while contacting the API: " + error,
         data: null,
       },
+      responseBody: null
     }
   }
 }
