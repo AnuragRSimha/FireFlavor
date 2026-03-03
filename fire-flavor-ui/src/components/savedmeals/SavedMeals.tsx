@@ -20,45 +20,19 @@ import {
 } from "@mui/material"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { useAppSelector } from "../../store/hooks"
+import { useAppDispatch, useAppSelector } from "../../store/hooks"
 import { fetchAPI } from "../../utils/fetchAPI"
 import NavBar from "../navBar"
+import type { LikeRecord } from "../../types/LikeRecord"
+import type { DishDetail } from "../../types/DishDetail"
+import { clearCurrentDish, setCurrentDish } from "../../store/slices/dishSlice"
 
-const PEXELS_API_KEY = "08TQEB7vBpmDzEIgNaRXuggRZI5q5j8SqvbRWdEup0aekIWIxBP34yts"
+import { fetchPexelsImageUrl } from "../../utils/fetchPexelsImage"
 
-async function fetchPexelsImageUrl(dishName: string): Promise<string> {
-  try {
-    const res = await fetch(
-      `https://api.pexels.com/v1/search?query=${encodeURIComponent(dishName + " food")}&per_page=1&orientation=landscape`,
-      { headers: { Authorization: PEXELS_API_KEY } }
-    )
-    if (!res.ok) return ""
-    const json = await res.json()
-    return json?.photos?.[0]?.src?.large ?? ""
-  } catch {
-    return ""
-  }
-}
-
-type LikeRecord = {
-  foodId: number
-  liked: boolean
-  disliked: boolean
-}
-
-type DishDetail = {
-  id: number
-  dish_name: string
-  description: string
-  ingredients: string
-  category: string
-  country: string
-  recipe: string
-  imageUrl?: string
-}
 
 export default function SavedMeals() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
   const authToken = useAppSelector((state) => state.authToken.token)
 
   const [dishes, setDishes] = useState<DishDetail[]>([])
@@ -170,7 +144,10 @@ export default function SavedMeals() {
 
         <Tooltip title="Back to Home">
           <IconButton
-            onClick={() => navigate("/")}
+            onClick={() => {
+              dispatch(clearCurrentDish())
+              navigate("/")
+            }}
             sx={{ color: "rgba(255,255,255,0.8)", mb: 1 }}
           >
             <ArrowBack />
@@ -252,6 +229,8 @@ function DishCard({
   dish: DishDetail
   onUnlike: (id: number, name: string) => void
 }) {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const ingredientList = dish.ingredients
     ? dish.ingredients
         .split(",")
@@ -273,6 +252,10 @@ function DishCard({
           boxShadow: 8,
         },
       }}
+      onClick={() => {
+        dispatch(clearCurrentDish())
+        dispatch(setCurrentDish(dish))
+        navigate(`/meal/${dish.id}`)}}
     >
       <CardMedia
         sx={{
