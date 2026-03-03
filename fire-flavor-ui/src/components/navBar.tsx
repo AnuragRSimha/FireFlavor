@@ -11,7 +11,7 @@ import { useEffect, useState } from "react"
 import { useAppDispatch, useAppSelector } from "../store/hooks"
 import type { UserDto } from "../types/UserDto"
 import { fetchAPI } from "../utils/fetchAPI"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import {
   clearUserCredentials,
   setUserCredentials,
@@ -28,22 +28,33 @@ export default function NavBar() {
   const isAuthenticated: boolean = useAppSelector(
     (state) => state.auth.isAuthenticated
   )
+  const isMealDetailsPage = useParams().mealId ? true : false
 
   useEffect(() => {
-    if (!authToken) return
+    // removed until we have a way to verify the token correctly
+    // const checkAuth = async (): Promise<boolean> => {
+    //   return (await fetchAPI("verifytoken", "GET", undefined, authToken)).success
+    // }
+    const verifyAuth = async () => {
+      if (!authToken) {
+        handleLogout()
+        return
+      }
 
-    const fetchUserInfo = async () => {
       const userInfo: ApiResponseBody = await fetchAPI(
         "verifytoken",
         "GET",
         undefined,
         authToken
       )
+
       if (userInfo.success && userInfo.body.user) {
         dispatch(setUserCredentials(userInfo.body.user as UserDto))
+      } else {
+        handleLogout()
       }
     }
-    fetchUserInfo()
+    verifyAuth()
   }, [authToken])
 
   const userInfo: UserDto = useAppSelector(
@@ -76,13 +87,24 @@ export default function NavBar() {
     dispatch(logout())
     dispatch(removeToken())
     dispatch(clearUserCredentials())
-    navigate("/")
+    navigate("/login")
   }
 
   return (
     <AppBar
       position="static"
-      sx={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000 }}
+      sx={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1000,
+        borderRadius: "0 0 1rem 1rem",
+        background: isMealDetailsPage
+          ? (theme) =>
+              `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.secondary.main} 60%, ${theme.palette.secondary.light} 100%)`
+          : "transparent",
+      }}
     >
       <Toolbar
         sx={{

@@ -5,6 +5,8 @@ const initialState: UserDto = {
   firstName: "",
   lastName: "",
   email: "",
+  allergies: "",
+  favoriteFoods: ""
 }
 
 export const credentialsSlice = createSlice({
@@ -15,11 +17,11 @@ export const credentialsSlice = createSlice({
       state.firstName = action.payload.firstName
       state.lastName = action.payload.lastName
       state.email = action.payload.email
+      state.allergies = action.payload.allergies
+      state.favoriteFoods = action.payload.favoriteFoods
     },
     clearUserCredentials: (state) => {
-      state.firstName = ""
-      state.lastName = ""
-      state.email = ""
+      state = initialState
     },
   },
 })

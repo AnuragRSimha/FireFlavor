@@ -12,10 +12,10 @@ export const theme = createTheme({
     },
 
     secondary: {
-      // contrasting cool teal, far from primary on the wheel
-      main: "#006D68",
-      light: "#33A39C",
-      dark: "#00433F",
+      // warm olive/herb green — shares the earthy undertone of primary clay; olive oil, dried oregano
+      main: "#5C6B47",
+      light: "#7D8A5A",
+      dark: "#3D4A2E",
     },
 
     success: {
@@ -112,10 +112,10 @@ export const darkTheme = createTheme({
     },
 
     secondary: {
-      // same teal—pops nicely against dark
-      main: "#006D68",
-      light: "#33A39C",
-      dark: "#00433F",
+      // brighter olive for dark mode — pops on dark backgrounds, stays readable
+      main: "#7D8A5A",
+      light: "#9AAB78",
+      dark: "#5C6B47",
     },
 
     success: {

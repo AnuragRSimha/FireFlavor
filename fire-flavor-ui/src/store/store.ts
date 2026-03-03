@@ -4,6 +4,7 @@ import authReducer from "./slices/auth"
 import credentialsReducer from "./slices/credentialSlice"
 import authTokenReducer from "./slices/authToken"
 import homeReducer from "./slices/home"
+import dishReducer from "./slices/dishSlice"
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     credentials: credentialsReducer,
     authToken: authTokenReducer,
     home: homeReducer,
+    dish: dishReducer,
   },
 })
 
