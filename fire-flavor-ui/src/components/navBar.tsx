@@ -103,7 +103,7 @@ export default function NavBar() {
         background: isMealDetailsPage
           ? (theme) =>
               `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.secondary.main} 60%, ${theme.palette.secondary.light} 100%)`
-          : "transparent",
+          : "",
       }}
     >
       <Toolbar
