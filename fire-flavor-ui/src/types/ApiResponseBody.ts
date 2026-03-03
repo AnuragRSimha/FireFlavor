@@ -10,4 +10,5 @@ export type ApiResponseBody = {
     error: string | null
     data?: any  // raw response payload for non-standard endpoints (e.g. Flask routes)
   }
+  responseBody: any
 }

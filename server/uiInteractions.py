@@ -1,9 +1,13 @@
 from werkzeug.security import *
 from flask import Blueprint, jsonify, request
-from setupTables import db, User, LikeDislikeFood
+from setupTables import db, User, LikeDislikeFood, Foods
 from flask_jwt_extended import *
+from recommeder import Recomender
+
 
 uiinteractions_bp = Blueprint('uiinteractions', __name__)
+
+recommender = Recomender()
 
 @uiinteractions_bp.route('/likeordislike', methods=['POST'])
 @jwt_required()
@@ -77,3 +81,81 @@ def getlikedislike():
             'disliked': user.disliked
         })
     return jsonify(user_list)
+
+@uiinteractions_bp.route('/get_next_dish', methods=['POST'])
+@jwt_required()
+def get_next_dish():
+    print("In Get Next Dish")
+    data = request.get_json()
+    curr_user = get_jwt_identity()
+    user = User.query.filter_by(email=curr_user).first()
+    print(data)
+
+    food_id = Foods.query.filter_by(dish_name=data['current_dish']['dishName']).first().id
+
+
+
+    new_interaction = LikeDislikeFood(
+        user_id=user.id,
+        food_id=food_id,
+        liked=(data['liked'] == True),
+        disliked=(data['liked'] == True)
+    )
+    db.session.add(new_interaction)
+
+    interactions = LikeDislikeFood.query.filter_by(user_id=user.id).all()
+
+    liked_dishes_id = []
+    disliked_dishes_id = []
+    for interaction in interactions:
+        if interaction.liked:
+            liked_dishes_id.append(interaction.food_id)
+        else:
+            disliked_dishes_id.append(interaction.food_id)
+
+    liked_dishes = []
+    disliked_dishes = []
+    for dish_id in liked_dishes_id:
+        liked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
+    for dish_id in disliked_dishes_id:
+        disliked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
+
+
+    suggested_dish = recommender.suggest(liked_dishes, disliked_dishes)
+    print("Suggested Dish:", suggested_dish)
+    suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_dish).first()
+    return {
+        'dishName': suggested_dish_meta.dish_name,
+        'description': suggested_dish_meta.description,
+        'ingredients': suggested_dish_meta.ingredients
+    }
+
+
+@uiinteractions_bp.route('/get_random_dish', methods=['POST'])
+@jwt_required()
+def get_random_dish():
+    print("In Get Random Dish")
+    data = request.get_json()
+    curr_user = get_jwt_identity()
+    user = User.query.filter_by(email=curr_user).first()
+
+    current_dish_name = data.get('current_dish', "")
+    # if not current_dish_name:
+    #     return jsonify({"error": "current_dish.dishName is required"}), 400
+
+    if current_dish_name is None:
+        current_dish_name = ""
+
+    # Pick a random dish excluding the current one
+    random_food = Foods.query.filter(Foods.dish_name != current_dish_name).order_by(db.func.random()).first()
+    if not random_food:
+        # Fall back to any dish if exclusion left none
+        random_food = Foods.query.order_by(db.func.random()).first()
+        if not random_food:
+            return jsonify({"error": "No dishes available"}), 404
+
+    return {
+        'dishName': random_food.dish_name,
+        'description': random_food.description,
+        'ingredients': random_food.ingredients
+    }
