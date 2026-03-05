@@ -117,6 +117,7 @@ function Home() {
                 <Box
                     sx={{
                         position: 'absolute',
+                        top: { xs: '56px', sm: '64px' },
                         inset: 0,
                         zIndex: 0,
                         animation: animate ? `${fadeIn} 2s forwards` : 'none',
@@ -131,6 +132,7 @@ function Home() {
                 <Box
                     sx={{
                         position: 'absolute',
+                        top: { xs: '56px', sm: '64px' },
                         inset: 0,
                         zIndex: -1,
                         animation: animate
