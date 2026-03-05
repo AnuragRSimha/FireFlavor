@@ -6,6 +6,7 @@ import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {type Dish, dish_action, setCurrentDish, setNextDish} from "../../store/slices/home.ts";
 import NavBar from "../navBar.tsx";
 import {fetchAPI} from "../../utils/fetchAPI.ts";
+import { fetchPexelsImageUrl } from "../../utils/fetchPexelsImage.ts";
 
 const tiltFadeAwayToRight = keyframes`
     0% {
@@ -73,12 +74,14 @@ function Home() {
                 "liked": false,
                 "current_dish": "" // Note: This will be the previous current_dish during animation
             }, authToken)
-            .then((response) => {
+            .then(async (response) => {
                 console.log("Random Dish")
                 console.log(response)
+                const imageUrl = await fetchPexelsImageUrl(response.responseBody.dishName);
                 dispatch(setCurrentDish({
+                    id: response.responseBody.id,
                     dishName: response.responseBody.dishName,
-                    imageUrl: "https://loremflickr.com/320/240/" + response.responseBody.dishName.replaceAll(" ", '-'),
+                    imageUrl,
                     description: response.responseBody.description,
                     ingredients: response.responseBody.ingredients.split("|")
                 } as Dish));
@@ -87,16 +90,18 @@ function Home() {
                         "liked": false,
                         "current_dish": response.responseBody.dishName // Note: This will be the previous current_dish during animation
                     }, authToken)
-                    .then((nextResponse) => {
+                    .then(async (nextResponse) => {
+                        const nextImageUrl = await fetchPexelsImageUrl(nextResponse.responseBody.dishName);
                         dispatch(setNextDish({
+                            id: nextResponse.responseBody.id,
                             dishName: nextResponse.responseBody.dishName,
-                            imageUrl: "https://loremflickr.com/320/240/" + nextResponse.responseBody.dishName.replaceAll(" ", '-'),
+                            imageUrl: nextImageUrl,
                             description: nextResponse.responseBody.description,
                             ingredients: nextResponse.responseBody.ingredients.split("|")
                         } as Dish));
                     })
             })
-    },[])
+    },[]) 
 
     // Handle dish swiping transitions
     useEffect(() => {
@@ -116,6 +121,7 @@ function Home() {
                         zIndex: 0,
                         animation: animate ? `${fadeIn} 2s forwards` : 'none',
                         opacity: animate ? 0 : 1,
+                        overflowY: 'auto',
                     }}
                 >
                     <FoodCard dish={current_dish} />
@@ -132,6 +138,7 @@ function Home() {
                                 ? `${tiltFadeAwayToRight} 1s forwards`
                                 : `${tiltFadeAwayToLeft} 1s forwards`
                             : 'none',
+                            overflowY: 'auto',
                     }}
                     onAnimationEnd={() => {
                         // When animation completes, make the next dish the current dish
@@ -140,17 +147,25 @@ function Home() {
                         // Reset animation state
                         setAnimate(false);
                         dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
+                        fetchAPI(
+                            "likeordislike",
+                            "POST",
+                            { foodId: temp_dish.id, action: dish_action_state.liked ? "like" : "dislike" },
+                            authToken
+                        );
+                        console.log("Dish ID:", temp_dish.id);
                         fetchAPI("get_next_dish", "POST",
                             {
                                 "liked": dish_action_state.liked,
                                 "current_dish": temp_dish // Note: This will be the previous current_dish during animation
                             }, authToken)
-                            .then((nextResponse) => {
+                            .then(async (nextResponse) => {
                                 console.log("The next dish")
                                 console.log(nextResponse);
+                                const imageUrl = await fetchPexelsImageUrl(nextResponse.responseBody.dishName);
                                 dispatch(setNextDish({
                                     dishName: nextResponse.responseBody.dishName,
-                                    imageUrl: "https://loremflickr.com/320/240/" + nextResponse.responseBody.dishName.replaceAll(" ", '-'),
+                                    imageUrl,
                                     description: nextResponse.responseBody.description,
                                     ingredients: nextResponse.responseBody.ingredients.split("|")
                                 } as Dish));

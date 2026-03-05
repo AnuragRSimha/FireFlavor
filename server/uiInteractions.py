@@ -125,11 +125,12 @@ def get_next_dish():
     print("Suggested Dish:", suggested_dish)
     suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_dish).first()
     return {
+        'id': suggested_dish_meta.id,
         'dishName': suggested_dish_meta.dish_name,
         'description': suggested_dish_meta.description,
         'ingredients': suggested_dish_meta.ingredients
     }
-
+ 
 
 @uiinteractions_bp.route('/get_random_dish', methods=['POST'])
 @jwt_required()
@@ -155,6 +156,7 @@ def get_random_dish():
             return jsonify({"error": "No dishes available"}), 404
 
     return {
+        'id': random_food.id,
         'dishName': random_food.dish_name,
         'description': random_food.description,
         'ingredients': random_food.ingredients
