@@ -46,14 +46,39 @@ const tiltFadeAwayToLeft = keyframes`
     }
 `;
 
-const fadeIn = keyframes`
-    0% {
-        opacity: 0;
+const fetchDishWithRetry = async (
+    endpoint: string,
+    payload: Record<string, unknown>,
+    authToken: string,
+    maxRetries: number = 3
+): Promise<Dish | null> => {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+            const response = await fetchAPI(endpoint, "POST", payload, authToken);
+            if (response?.responseBody?.dishName) {
+                return {
+                    dishName: response.responseBody.dishName,
+                    imageUrl: "https://loremflickr.com/320/240/" + response.responseBody.dishName.replaceAll(" ", '-'),
+                    description: response.responseBody.description,
+                    ingredients: response.responseBody.ingredients ? response.responseBody.ingredients.split("|") : []
+                } as Dish;
+            } else {
+                console.warn(`Attempt ${attempt}: API returned null or missing dishName, retrying...`);
+                if (attempt < maxRetries) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+        } catch (error) {
+            console.error(`Attempt ${attempt} failed:`, error);
+            if (attempt < maxRetries) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
     }
-    100% {
-        opacity: 1;
-    }
-`;
+
+    console.error(`Failed to fetch dish after ${maxRetries} attempts`);
+    return null;
+};
 
 function Home() {
     const dispatch = useAppDispatch();
@@ -66,42 +91,32 @@ function Home() {
 
     // Initial load - only runs once
     // @ts-ignore
+    //fetchPexelsImageUrl(nextResponse.responseBody.dishName);
     useEffect(() => {
         if (hasFetched.current) return; // Prevent double call in dev/StrictMode
         hasFetched.current = true;
-        fetchAPI("get_random_dish", "POST",
-            {
+
+        const loadInitialDishes = async () => {
+            const currentDish = await fetchDishWithRetry("get_random_dish", {
                 "liked": false,
-                "current_dish": "" // Note: This will be the previous current_dish during animation
-            }, authToken)
-            .then(async (response) => {
-                console.log("Random Dish")
-                console.log(response)
-                const imageUrl = await fetchPexelsImageUrl(response.responseBody.dishName);
-                dispatch(setCurrentDish({
-                    id: response.responseBody.id,
-                    dishName: response.responseBody.dishName,
-                    imageUrl,
-                    description: response.responseBody.description,
-                    ingredients: response.responseBody.ingredients.split("|")
-                } as Dish));
-                fetchAPI("get_random_dish", "POST",
-                    {
-                        "liked": false,
-                        "current_dish": response.responseBody.dishName // Note: This will be the previous current_dish during animation
-                    }, authToken)
-                    .then(async (nextResponse) => {
-                        const nextImageUrl = await fetchPexelsImageUrl(nextResponse.responseBody.dishName);
-                        dispatch(setNextDish({
-                            id: nextResponse.responseBody.id,
-                            dishName: nextResponse.responseBody.dishName,
-                            imageUrl: nextImageUrl,
-                            description: nextResponse.responseBody.description,
-                            ingredients: nextResponse.responseBody.ingredients.split("|")
-                        } as Dish));
-                    })
-            })
-    },[]) 
+                "current_dish": ""
+            }, authToken);
+
+            if (currentDish) {
+                dispatch(setCurrentDish(currentDish));
+
+                const nextDish = await fetchDishWithRetry("get_random_dish", {
+                    "liked": false,
+                    "current_dish": currentDish.dishName
+                }, authToken);
+                if (nextDish) {
+                    dispatch(setNextDish(nextDish));
+                }
+            }
+        };
+
+        loadInitialDishes();
+    },[])
 
     // Handle dish swiping transitions
     useEffect(() => {
@@ -113,65 +128,52 @@ function Home() {
             <Container sx={{height: '100vh', position: 'relative'}} maxWidth={false}>
                 <NavBar />
 
-                {/* Current dish display */}
                 <Box
                     sx={{
                         position: 'absolute',
                         top: { xs: '56px', sm: '64px' },
                         inset: 0,
                         zIndex: 0,
-                        animation: animate ? `${fadeIn} 2s forwards` : 'none',
-                        opacity: animate ? 0 : 1,
+                        animation: animate
+                            ? dish_action_state.liked
+                                ? `${tiltFadeAwayToRight} 1s forwards`
+                                : `${tiltFadeAwayToLeft} 1s forwards`
+                            : 'none',
+                        pointerEvents: animate ? 'none' : 'auto',
                         overflowY: 'auto',
+                    }}
+                    onAnimationEnd={() => {
+                        let temp_dish: Dish = current_dish;
+                        dispatch(setCurrentDish(next_dish));
+                        setAnimate(false);
+                        dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
+
+                        fetchDishWithRetry("get_next_dish", {
+                            "liked": dish_action_state.liked,
+                            "current_dish": temp_dish
+                        }, authToken)
+                            .then((nextDish) => {
+                                if (nextDish) {
+                                    console.log("The next dish", nextDish);
+                                    dispatch(setNextDish(nextDish));
+                                } else {
+                                    console.error("Failed to fetch next dish after retries");
+                                }
+                            })
+                            .catch((error) => {
+                                console.error("Error fetching next dish:", error);
+                            });
                     }}
                 >
                     <FoodCard dish={current_dish} />
                 </Box>
 
-                {/* Next dish animation */}
                 <Box
                     sx={{
                         position: 'absolute',
                         top: { xs: '56px', sm: '64px' },
                         inset: 0,
                         zIndex: -1,
-                        animation: animate
-                            ? dish_action_state.liked
-                                ? `${tiltFadeAwayToRight} 1s forwards`
-                                : `${tiltFadeAwayToLeft} 1s forwards`
-                            : 'none',
-                            overflowY: 'auto',
-                    }}
-                    onAnimationEnd={() => {
-                        // When animation completes, make the next dish the current dish
-                        let temp_dish: Dish = current_dish
-                        dispatch(setCurrentDish(next_dish));
-                        // Reset animation state
-                        setAnimate(false);
-                        dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
-                        fetchAPI(
-                            "likeordislike",
-                            "POST",
-                            { foodId: temp_dish.id, action: dish_action_state.liked ? "like" : "dislike" },
-                            authToken
-                        );
-                        console.log("Dish ID:", temp_dish.id);
-                        fetchAPI("get_next_dish", "POST",
-                            {
-                                "liked": dish_action_state.liked,
-                                "current_dish": temp_dish // Note: This will be the previous current_dish during animation
-                            }, authToken)
-                            .then(async (nextResponse) => {
-                                console.log("The next dish")
-                                console.log(nextResponse);
-                                const imageUrl = await fetchPexelsImageUrl(nextResponse.responseBody.dishName);
-                                dispatch(setNextDish({
-                                    dishName: nextResponse.responseBody.dishName,
-                                    imageUrl,
-                                    description: nextResponse.responseBody.description,
-                                    ingredients: nextResponse.responseBody.ingredients.split("|")
-                                } as Dish));
-                            })
                     }}
                 >
                     <FoodCard dish={next_dish} />
