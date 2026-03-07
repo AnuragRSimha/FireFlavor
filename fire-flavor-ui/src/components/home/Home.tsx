@@ -56,9 +56,10 @@ const fetchDishWithRetry = async (
         try {
             const response = await fetchAPI(endpoint, "POST", payload, authToken);
             if (response?.responseBody?.dishName) {
+                const imageUrl = await fetchPexelsImageUrl(response.responseBody.dishName);
                 return {
                     dishName: response.responseBody.dishName,
-                    imageUrl: "https://loremflickr.com/320/240/" + response.responseBody.dishName.replaceAll(" ", '-'),
+                    imageUrl: imageUrl,
                     description: response.responseBody.description,
                     ingredients: response.responseBody.ingredients ? response.responseBody.ingredients.split("|") : []
                 } as Dish;
@@ -102,15 +103,18 @@ function Home() {
                 "current_dish": ""
             }, authToken);
 
+            const imageUrl = await fetchPexelsImageUrl(currentDish ? currentDish.dishName: "");
+
             if (currentDish) {
-                dispatch(setCurrentDish(currentDish));
+                dispatch(setCurrentDish({...currentDish, imageUrl: imageUrl}));
 
                 const nextDish = await fetchDishWithRetry("get_random_dish", {
                     "liked": false,
                     "current_dish": currentDish.dishName
                 }, authToken);
+                const nextImageUrl = await fetchPexelsImageUrl(nextDish ? nextDish.dishName: "");
                 if (nextDish) {
-                    dispatch(setNextDish(nextDish));
+                    dispatch(setNextDish({...nextDish, imageUrl: nextImageUrl}));
                 }
             }
         };
