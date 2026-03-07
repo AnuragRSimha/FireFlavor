@@ -91,14 +91,7 @@ def get_next_dish():
     user = User.query.filter_by(email=curr_user).first()
     print(data)
 
-    current_dish_name = data['current_dish'].get('dishName') if isinstance(data['current_dish'], dict) else data['current_dish']
-    food = Foods.query.filter_by(dish_name=current_dish_name).first()
-
-    if not food:
-        print(f"Warning: Current dish '{current_dish_name}' not found in database")
-        return jsonify({"error": f"Dish '{current_dish_name}' not found"}), 404
-
-    food_id = food.id
+    food_id = Foods.query.filter_by(dish_name=data['current_dish']['dishName']).first().id
 
     new_interaction = LikeDislikeFood(
         user_id=user.id,
@@ -108,56 +101,34 @@ def get_next_dish():
     )
     db.session.add(new_interaction)
 
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        print(f"Error saving interaction: {e}")
-        return jsonify({"error": f"Failed to save interaction: {str(e)}"}), 500
+    interactions = LikeDislikeFood.query.filter_by(user_id=user.id).all()
 
-    try:
-        interactions = LikeDislikeFood.query.filter_by(user_id=user.id).all()
+    liked_dishes_id = []
+    disliked_dishes_id = []
+    for interaction in interactions:
+        if interaction.liked:
+            liked_dishes_id.append(interaction.food_id)
+        else:
+            disliked_dishes_id.append(interaction.food_id)
 
-        liked_dishes_id = []
-        disliked_dishes_id = []
-        for interaction in interactions:
-            if interaction.liked:
-                liked_dishes_id.append(interaction.food_id)
-            else:
-                disliked_dishes_id.append(interaction.food_id)
+    liked_dishes = []
+    disliked_dishes = []
+    for dish_id in liked_dishes_id:
+        liked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
+    for dish_id in disliked_dishes_id:
+        disliked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
 
-        liked_dishes = []
-        disliked_dishes = []
-        for dish_id in liked_dishes_id:
-            dish = Foods.query.filter_by(id=dish_id).first()
-            if dish:
-                liked_dishes.append(dish.dish_name)
-        for dish_id in disliked_dishes_id:
-            dish = Foods.query.filter_by(id=dish_id).first()
-            if dish:
-                disliked_dishes.append(dish.dish_name)
 
-        suggested_dish = recommender.suggest(liked_dishes, disliked_dishes)
-        print("Suggested Dish:", suggested_dish)
-
-        if not suggested_dish:
-            return jsonify({"error": "No suggestion available"}), 404
-
-        suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_dish).first()
-        if not suggested_dish_meta:
-            print(f"Warning: Suggested dish '{suggested_dish}' not found in database")
-            return jsonify({"error": f"Suggested dish not found in database"}), 404
-
-        return {
-            'id': suggested_dish_meta.id,
-            'dishName': suggested_dish_meta.dish_name,
-            'description': suggested_dish_meta.description,
-            'ingredients': suggested_dish_meta.ingredients
-        }
-    except Exception as e:
-        print(f"Error in get_next_dish: {e}")
-        return jsonify({"error": f"Error fetching next dish: {str(e)}"}), 500
-
+    suggested_dish = recommender.suggest(liked_dishes, disliked_dishes)
+    print("Suggested Dish:", suggested_dish)
+    suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_dish).first()
+    return {
+        'id': suggested_dish_meta.id,
+        'dishName': suggested_dish_meta.dish_name,
+        'description': suggested_dish_meta.description,
+        'ingredients': suggested_dish_meta.ingredients
+    }
+ 
 
 @uiinteractions_bp.route('/get_random_dish', methods=['POST'])
 @jwt_required()
