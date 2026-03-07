@@ -6,6 +6,7 @@ import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {type Dish, dish_action, setCurrentDish, setNextDish} from "../../store/slices/home.ts";
 import NavBar from "../navBar.tsx";
 import {fetchAPI} from "../../utils/fetchAPI.ts";
+import { fetchPexelsImageUrl } from "../../utils/fetchPexelsImage.ts";
 
 const tiltFadeAwayToRight = keyframes`
     0% {
@@ -45,6 +46,15 @@ const tiltFadeAwayToLeft = keyframes`
     }
 `;
 
+const fadeIn = keyframes`
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+`;
+
 const fetchDishWithRetry = async (
     endpoint: string,
     payload: Record<string, unknown>,
@@ -55,9 +65,11 @@ const fetchDishWithRetry = async (
         try {
             const response = await fetchAPI(endpoint, "POST", payload, authToken);
             if (response?.responseBody?.dishName) {
+                const imageUrl = await fetchPexelsImageUrl(response.responseBody.dishName);
                 return {
+                    id: response.responseBody.id,
                     dishName: response.responseBody.dishName,
-                    imageUrl: "https://loremflickr.com/320/240/" + response.responseBody.dishName.replaceAll(" ", '-'),
+                    imageUrl,
                     description: response.responseBody.description,
                     ingredients: response.responseBody.ingredients ? response.responseBody.ingredients.split("|") : []
                 } as Dish;
@@ -87,6 +99,7 @@ function Home() {
     const next_dish: Dish = useAppSelector((state) => state.home.next_dish);
     const authToken: string = useAppSelector((state) => state.authToken.token);
     const hasFetched = useRef(false); // Add ref to guard effect
+    const animationHandled = useRef(false); // Guard against onAnimationEnd firing multiple times
 
     // Initial load - only runs once
     // @ts-ignore
@@ -119,6 +132,9 @@ function Home() {
 
     // Handle dish swiping transitions
     useEffect(() => {
+        if (dish_action_state.trigger_animation) {
+            animationHandled.current = false; // Reset guard for new animation
+        }
         setAnimate(dish_action_state.trigger_animation)
     }, [dish_action_state]);
 
@@ -127,24 +143,55 @@ function Home() {
             <Container sx={{height: '100vh', position: 'relative'}} maxWidth={false}>
                 <NavBar />
 
+                {/* Current dish display */}
                 <Box
                     sx={{
                         position: 'absolute',
+                        top: { xs: '56px', sm: '64px' },
                         inset: 0,
                         zIndex: 0,
+                        animation: animate ? `${fadeIn} 2s forwards` : 'none',
+                        opacity: animate ? 0 : 1,
+                        overflowY: 'auto',
+                    }}
+                >
+                    <FoodCard dish={current_dish} />
+                </Box>
+
+                {/* Next dish animation */}
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: { xs: '56px', sm: '64px' },
+                        inset: 0,
+                        zIndex: -1,
                         animation: animate
                             ? dish_action_state.liked
                                 ? `${tiltFadeAwayToRight} 1s forwards`
                                 : `${tiltFadeAwayToLeft} 1s forwards`
                             : 'none',
-                        pointerEvents: animate ? 'none' : 'auto',
+                            overflowY: 'auto',
                     }}
-                    onAnimationEnd={() => {
-                        let temp_dish: Dish = current_dish;
+                    onAnimationEnd={(e) => {
+                        // Ignore events bubbling up from child elements (e.g. MUI Button ripple animations)
+                        if (e.target !== e.currentTarget) return;
+                        // Guard against the handler firing more than once per swipe
+                        if (animationHandled.current) return;
+                        animationHandled.current = true;
+
+                        // When animation completes, make the next dish the current dish
+                        let temp_dish: Dish = current_dish
                         dispatch(setCurrentDish(next_dish));
+                        // Reset animation state
                         setAnimate(false);
                         dispatch(dish_action({liked: dish_action_state.liked, trigger_animation: false}));
-
+                        fetchAPI(
+                            "likeordislike",
+                            "POST",
+                            { foodId: temp_dish.id, action: dish_action_state.liked ? "like" : "dislike" },
+                            authToken
+                        );
+                        console.log("Dish ID:", temp_dish.id);
                         fetchDishWithRetry("get_next_dish", {
                             "liked": dish_action_state.liked,
                             "current_dish": temp_dish
@@ -160,16 +207,6 @@ function Home() {
                             .catch((error) => {
                                 console.error("Error fetching next dish:", error);
                             });
-                    }}
-                >
-                    <FoodCard dish={current_dish} />
-                </Box>
-
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        inset: 0,
-                        zIndex: -1,
                     }}
                 >
                     <FoodCard dish={next_dish} />

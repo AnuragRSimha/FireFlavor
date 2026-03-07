@@ -312,7 +312,10 @@ function DishCard({
         <Tooltip title="Remove from saved">
           <IconButton
             size="small"
-            onClick={() => onUnlike(dish.id, dish.dish_name)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onUnlike(dish.id, dish.dish_name);
+            }}
             sx={{
               position: "absolute",
               top: 8,

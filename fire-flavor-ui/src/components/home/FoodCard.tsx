@@ -2,59 +2,116 @@
 import Card from '@mui/material/Card';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
-import {Button, Container} from "@mui/material";
+import {Button, Container,  useMediaQuery, useTheme} from "@mui/material";
 import { Close, Favorite } from "@mui/icons-material";
 import {type Dish, dish_action} from "../../store/slices/home.ts";
 import {useAppDispatch} from "../../store/hooks.ts";
+ 
 
 export default function FoodCard({ dish }: {
     dish: Dish;
     // style?: React.CSSProperties | null;
 }) {
     const dispatch = useAppDispatch();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     const handleLike = (liked: boolean) => {
         dispatch(dish_action({liked: liked, trigger_animation: true}));
     }
 
     return (
-        <Container sx={{padding: 5, height: '100%', width: '100%'}} maxWidth={false}>
-            <Card sx={{height: '100%', width: '100%', padding: 2, display: 'flex'}}>
-                <Grid container direction="row" spacing={2} sx={{height: '100%', width: '100%', flex: 1}}>
-                    <Grid size={4} sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
-                        <Card sx={{width: '100%', textAlign: 'center', height: '100%'}}>
-                            <Typography variant="h4" sx={{padding: 2}}>{dish.dishName}</Typography>
+        <Container
+            sx={{
+                padding: { xs: 1, sm: 3, md: 5 },
+                height: '100%',
+                width: '100%',
+                overflowY: 'auto',
+            }}
+            maxWidth={false}
+        >
+            <Card sx={{
+                height: '100%',
+                width: '100%',
+                padding: { xs: 1, sm: 2 },
+                display: 'flex',
+                overflowY: 'auto',
+            }}>
+                <Grid
+                    container
+                    direction="row"
+                    spacing={2}
+                    sx={{ width: '100%', flex: 1 }}
+                >
+                    <Grid
+                        size={{ xs: 12, sm: 4 }}
+                        sx={{ display: 'flex', flexDirection: 'column' }}
+                    >
+                        <Card sx={{ width: '100%', textAlign: 'center' }}>
+                            <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ padding: { xs: 1, sm: 2 } }}>
+                                {dish.dishName}
+                            </Typography>
                             <img
                                 src={dish.imageUrl}
-                                alt={dish.dishName} style={{width: '100%', height: 'auto', padding: "10px"}}/>
-                            <div style={{textAlign: 'left', margin: 2}}>
-                                <Typography variant="body1" sx={{padding: 2}}>
+                                alt={dish.dishName}
+                                style={{
+                                    width: '100%',
+                                    height: 'auto',
+                                    padding: isMobile ? '6px' : '10px',
+                                    maxHeight: isMobile ? '220px' : '300px',
+                                    objectFit: 'cover',
+                                }}
+                            />
+                            <div style={{ textAlign: 'left', margin: 2 }}>
+                                <Typography variant="body1" sx={{ padding: { xs: 1, sm: 2 } }}>
                                     Ingredients:
-                                    <ul>
+                                    <ul style={{ marginTop: 4, paddingLeft: 20 }}>
                                         {dish.ingredients.map((ingredient, index) =>
                                             <li id={`ingredient-${index}`} key={index}>
                                                 {ingredient}
-                                            </li>)}
+                                            </li>
+                                        )}
                                     </ul>
                                 </Typography>
                             </div>
                         </Card>
                     </Grid>
-                    <Grid size={8} sx={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-                        <Card sx={{textAlign: 'center', margin: 2, padding: 2, width: '100%', mt: 10}}>
-                            <Typography variant="h6" sx={{padding: 2}}>
+ 
+                    <Grid
+                        size={{ xs: 12, sm: 8 }}
+                        sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+                    >
+                        <Card sx={{
+                            textAlign: 'center',
+                            margin: { xs: 1, sm: 2 },
+                            padding: { xs: 1, sm: 2 },
+                            width: '100%',
+                            mt: { xs: 0, sm: 10 },
+                        }}>
+                            <Typography variant="h6" sx={{ padding: { xs: 1, sm: 2 } }}>
                                 Description
                             </Typography>
-                            <p>
+                            <p style={{ padding: '0 8px', margin: 0 }}>
                                 {dish.description}
                             </p>
                         </Card>
-                        <Grid container direction={"row"}
-                              sx={{height: '50%', justifyContent: 'center', alignItems: 'center', gap: 2, mt: 2}}>
+
+                        <Grid
+                            container
+                            direction="row"
+                            sx={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                gap: 2,
+                                mt: 2,
+                                mb: { xs: 2, sm: 0 },
+                            }}
+                        >
                             <Button
                                 variant="contained"
                                 onClick={() => handleLike(false)}
                                 startIcon={<Close />}
+                                size={isMobile ? 'medium' : 'large'}
                             >
                                 Dislike
                             </Button>
@@ -62,6 +119,7 @@ export default function FoodCard({ dish }: {
                                 variant="contained"
                                 onClick={() => handleLike(true)}
                                 startIcon={<Favorite />}
+                                size={isMobile ? 'medium' : 'large'}
                             >
                                 Like
                             </Button>
