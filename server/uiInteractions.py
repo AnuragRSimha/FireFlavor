@@ -91,13 +91,19 @@ def get_next_dish():
     user = User.query.filter_by(email=curr_user).first()
     print(data)
 
-    food_id = Foods.query.filter_by(dish_name=data['current_dish']['dishName']).first().id
+    food_id = data['current_dish']['id']
+    print("Current Dish ID:", food_id)
+    liked = data.get('liked', False)
+
+    food = Foods.query.filter_by(id=food_id).first()
+    if not food:
+        return jsonify({"error": "Dish not found"}), 404
 
     new_interaction = LikeDislikeFood(
         user_id=user.id,
         food_id=food_id,
-        liked=(data['liked'] == True),
-        disliked=(data['liked'] == False)
+        liked=(liked == True),
+        disliked=(liked == False)
     )
     db.session.add(new_interaction)
 
@@ -118,17 +124,19 @@ def get_next_dish():
     for dish_id in disliked_dishes_id:
         disliked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
 
-
     suggested_dish = recommender.suggest(liked_dishes, disliked_dishes)
     print("Suggested Dish:", suggested_dish)
     suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_dish).first()
-    return {
+
+    if not suggested_dish_meta:
+        return jsonify({"error": "No suggestion found"}), 404
+
+    return jsonify({
         'id': suggested_dish_meta.id,
         'dishName': suggested_dish_meta.dish_name,
         'description': suggested_dish_meta.description,
         'ingredients': suggested_dish_meta.ingredients
-    }
- 
+    })
 
 @uiinteractions_bp.route('/get_random_dish', methods=['POST'])
 @jwt_required()
