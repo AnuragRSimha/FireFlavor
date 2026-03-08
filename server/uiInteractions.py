@@ -85,51 +85,42 @@ def getlikedislike():
 @uiinteractions_bp.route('/get_next_dish', methods=['POST'])
 @jwt_required()
 def get_next_dish():
-    print("In Get Next Dish")
     data = request.get_json()
     curr_user = get_jwt_identity()
     user = User.query.filter_by(email=curr_user).first()
-    print(data)
 
     food_id = data['current_dish']['id']
-    print("Current Dish ID:", food_id)
     liked = data.get('liked', False)
 
     food = Foods.query.filter_by(id=food_id).first()
     if not food:
         return jsonify({"error": "Dish not found"}), 404
 
-    new_interaction = LikeDislikeFood(
-        user_id=user.id,
-        food_id=food_id,
-        liked=(liked == True),
-        disliked=(liked == False)
-    )
-    db.session.add(new_interaction)
-
     interactions = LikeDislikeFood.query.filter_by(user_id=user.id).all()
 
-    liked_dishes_id = []
-    disliked_dishes_id = []
-    for interaction in interactions:
-        if interaction.liked:
-            liked_dishes_id.append(interaction.food_id)
+    liked_dishes, disliked_dishes = [], []
+    for inter in interactions:
+        dish = Foods.query.filter_by(id=inter.food_id).first()
+        if dish:
+            (liked_dishes if inter.liked else disliked_dishes).append(dish.dish_name)
+
+    if food.dish_name not in liked_dishes and food.dish_name not in disliked_dishes:
+        if liked:
+            liked_dishes.append(food.dish_name)
         else:
-            disliked_dishes_id.append(interaction.food_id)
+            disliked_dishes.append(food.dish_name)
 
-    liked_dishes = []
-    disliked_dishes = []
-    for dish_id in liked_dishes_id:
-        liked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
-    for dish_id in disliked_dishes_id:
-        disliked_dishes.append(Foods.query.filter_by(id=dish_id).first().dish_name)
-
-    suggested_dish = recommender.suggest(liked_dishes, disliked_dishes)
-    print("Suggested Dish:", suggested_dish)
-    suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_dish).first()
+    suggested_name = recommender.suggest(liked_dishes, disliked_dishes)
+    suggested_dish_meta = Foods.query.filter_by(dish_name=suggested_name).first() if suggested_name else None
 
     if not suggested_dish_meta:
-        return jsonify({"error": "No suggestion found"}), 404
+        seen_ids = [i.food_id for i in interactions] + [food_id]
+        suggested_dish_meta = Foods.query.filter(
+            Foods.id.notin_(seen_ids)
+        ).order_by(db.func.random()).first()
+
+    if not suggested_dish_meta:
+        return jsonify({"error": "No dishes remaining"}), 404
 
     return jsonify({
         'id': suggested_dish_meta.id,
