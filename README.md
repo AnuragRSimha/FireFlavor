@@ -16,7 +16,7 @@ Technologies used: \
 7. Wait until it completes, and finally run the command, ```npm run dev```.
 
 # Login/Register an account
-1. After running the app with ```npm run dev```, click on the link, localhost:5173/~ars589/login that is displayed on your terminal should be brought to the login screen.
+1. After running the app with ```npm run dev```, click on the link, localhost:5173/~ars589/login that is displayed on your terminal. You should be brought to the login screen.
 2. A button on the bottom will allow you to switch between logging into an existing account & creating a new one
 3. From the login page, click “Don’t have an account?”
 4. Create a new account with these credentials: \
