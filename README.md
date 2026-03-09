@@ -1,10 +1,10 @@
 # CS 530 Group Project
 Name: Fire Flavor \
 Teammates: Anurag R Simha, Joseph Lucas, Shantanu Vidwans \
-Technologies used:
-- Frontend: ReactJS + Redux + MaterialUI
-- Backend: Flask + Flask-SQLAlchemy
-- Database: SQLite3
+Technologies used: \
+&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;Frontend: ReactJS + Redux + MaterialUI \
+&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;Backend: Flask + Flask-SQLAlchemy \
+&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;Database: SQLite3
 
 # Initial setup
 1. Run the command, ```git clone https://gitlab.com/josephlucas/cs530-meal-project.git```
@@ -23,8 +23,8 @@ Technologies used:
     First Name = Test \
     Last Name = User \
     Email = test@email.com \
-    Password = anything \
-5. Click Continue \
+    Password = anything
+5. Click Continue
 
 **Note:** Logging into the application is essential to perform the subsequent tasks.
 
